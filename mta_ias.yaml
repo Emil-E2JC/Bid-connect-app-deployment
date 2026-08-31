@@ -1,0 +1,235 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# IAS/AMS VERSION — Rename to mta.yaml when switching from XSUAA to IAS
+# Changes from XSUAA version:
+#   1. Auth resource: xsuaa → identity (IAS service)
+#   2. Added AMS service binding
+#   3. srv module requires AMS binding
+#   4. Destination content auth uses IAS token exchange
+# ─────────────────────────────────────────────────────────────────────────────
+
+_schema-version: '3.3.0'
+ID: htr_e0006_bidconnect_app
+description: Bid Connect UI Application
+version: 1.0.0
+
+modules:
+  # --------------------- SERVER MODULE ---------------------
+  - name: htr_e0006_bidconnect_app-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: htr_e0006_bidconnect_app-auth
+      - name: htr_e0006_bidconnect_app-ams
+      - name: htr_e0006_bidconnect_app-connectivity
+      - name: htr_e0006_bidconnect_app-destination
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+
+  # -------------- DESTINATION CONTENT (Work Zone Discovery) --------------
+  - name: htr_e0006_bidconnect_app-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: htr_e0006_bidconnect_app-destination
+        parameters:
+          content-target: true
+      - name: htr_e0006_bidconnect_app-html5-repo-host
+        parameters:
+          service-key:
+            name: htr_e0006_bidconnect_app-html5-repo-host-key
+      - name: htr_e0006_bidconnect_app-auth
+        parameters:
+          service-key:
+            name: htr_e0006_bidconnect_app-auth-key
+    parameters:
+      content:
+        instance:
+          destinations:
+            - Name: htr_e0006_bidconnect_app-html5-repo-host
+              ServiceInstanceName: htr_e0006_bidconnect_app-html5-repo-host
+              ServiceKeyName: htr_e0006_bidconnect_app-html5-repo-host-key
+              sap.cloud.service: htre0006bidconnect
+            - Authentication: OAuth2UserTokenExchange
+              Name: htr_e0006_bidconnect_app-auth
+              ServiceInstanceName: htr_e0006_bidconnect_app-auth
+              ServiceKeyName: htr_e0006_bidconnect_app-auth-key
+              sap.cloud.service: htre0006bidconnect
+          existing_destinations_policy: update
+    build-parameters:
+      no-source: true
+
+  # ------------------ UI APPLICATION DEPLOYER ------------------
+  - name: htr_e0006_bidconnect_app-app-deployer
+    type: com.sap.application.content
+    path: gen
+    requires:
+      - name: htr_e0006_bidconnect_app-auth
+      - name: srv-api
+      - name: htr_e0006_bidconnect_app-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: bidconnect_candidate
+          artifacts:
+            - htre0006bidconnectcandidate.zip
+          target-path: app/
+        - name: bidconnect_position_summary
+          artifacts:
+            - htre0006bidconnectpositionsummary.zip
+          target-path: app/
+        - name: bidconnect_requisition_search
+          artifacts:
+            - htre0006bidconnectrequisitionsearch.zip
+          target-path: app/
+        - name: bidconnect_admin
+          artifacts:
+            - htre0006bidconnectadmin.zip
+          target-path: app/
+        - name: bidconnect_report
+          artifacts:
+            - htre0006bidconnectreport.zip
+          target-path: app/
+
+  # --------------------- HTML5 UI MODULES ---------------------
+  - name: bidconnect_candidate
+    type: html5
+    path: app/bidconnect-union-bids
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms: []
+
+  - name: bidconnect_position_summary
+    type: html5
+    path: app/bidconnect-position-summary
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms: []
+
+  - name: bidconnect_requisition_search
+    type: html5
+    path: app/bidconnect-requisition-search
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms: []
+
+  - name: bidconnect_admin
+    type: html5
+    path: app/bidconnect-admin
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms: []
+
+  - name: bidconnect_report
+    type: html5
+    path: app/bidconnect-report
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms: []
+
+resources:
+  # -------------------- IAS (Identity Authentication Service) --------------------
+  - name: htr_e0006_bidconnect_app-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: identity
+      service-plan: application
+      config:
+        display-name: BidConnect App
+        oauth2-configuration:
+          credential-types:
+            - binding-secret
+            - x509
+          grant-types:
+            - authorization_code
+            - client_credentials
+            - "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          redirect-uris:
+            - "https://*.hana.ondemand.com/**"
+
+  # -------------------- AMS (Authorization Management Service) --------------------
+  - name: htr_e0006_bidconnect_app-ams
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: ams
+      service-plan: standard
+
+  # -------------------- CONNECTIVITY SERVICE --------------------
+  - name: htr_e0006_bidconnect_app-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+
+  # -------------------- DESTINATION SERVICE --------------------
+  - name: htr_e0006_bidconnect_app-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+              - Authentication: NoAuthentication
+                HTML5.DynamicDestination: true
+                HTML5.ForwardAuthToken: true
+                Name: capm-bidconnect-api
+                ProxyType: Internet
+                Type: HTTP
+                URL: ~{srv-api/srv-url}
+            existing_destinations_policy: update
+      service: destination
+      service-plan: lite
+    requires:
+      - name: srv-api
+
+  # ------------------ HTML5 REPOSITORY HOST ------------------
+  - name: htr_e0006_bidconnect_app-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+
+# ----------------- GLOBAL PROJECT CONFIGURATIONS -----------------
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

@@ -1,0 +1,326 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    controllerName="htr.e0006.bidconnect.requisitionsearch.ext.view.PostingMaintenance">
+
+    <Page
+        id="PostingMaintenancePage"
+        busy="{posting>/busy}">
+
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Title text="{posting>/pageTitle}" level="H4" />
+                </contentLeft>
+                <contentRight>
+                    <Button
+                        id="EditPostingAction"
+                        text="{i18n>postingEditButton}"
+                        type="Transparent"
+                        visible="{= ${posting>/mode} === 'update' &amp;&amp; !${posting>/isEditMode} &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                        press=".onEdit" />
+                    <Button
+                        id="PostingFullScreenButton"
+                        icon="{fclState>/icon}"
+                        type="Transparent"
+                        tooltip="{fclState>/tooltip}"
+                        press=".onToggleFullScreen" />
+                    <Button
+                        id="PostingCloseButton"
+                        icon="sap-icon://decline"
+                        type="Transparent"
+                        tooltip="{i18n>postingCloseButton}"
+                        press=".onClose" />
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <dependents>
+            <Dialog
+                id="AssociatedBidsFocusDialog"
+                stretch="true"
+                horizontalScrolling="false"
+                verticalScrolling="true"
+                afterClose=".onBidsFocusClosed">
+                <customHeader>
+                    <OverflowToolbar>
+                        <Title text="{= 'Associated Bids - ' + ${posting>/postingId} + ' (' + ${posting>/associatedBidCount} + ')' }" level="H4" />
+                        <ToolbarSpacer />
+                        <Button
+                            id="RefreshAssociatedBidsFocusAction"
+                            text="{i18n>actionRefresh}"
+                            icon="sap-icon://refresh"
+                            type="Transparent"
+                            enabled="{= !${posting>/bidsBusy} }"
+                            press=".onRefreshAssociatedBids" />
+                    </OverflowToolbar>
+                </customHeader>
+                <content>
+                    <VBox class="sapUiResponsiveContentPadding" fitContainer="true">
+                        <MessageStrip
+                            text="{i18n>associatedBidsMessage}"
+                            type="Information"
+                            showIcon="true"
+                            class="sapUiTinyMarginBottom" />
+                        <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true">
+                            <Table fixedLayout="false"
+                                id="PostingAssociatedBidsFocusTable"
+                                width="100%"
+                                
+                                items="{posting>/associatedBids}"
+                                busy="{posting>/bidsBusy}"
+                                noDataText="{i18n>noBidsMessage}"
+                                growing="true"
+                                growingThreshold="100"
+                                sticky="ColumnHeaders"
+                                itemPress=".onAssociatedBidPress">
+                                <columns>
+                                    <Column width="4rem"><Text text="{i18n>columnSeq}" /></Column>
+                                    <Column width="6rem"><Text text="{i18n>columnPriority}" /></Column>
+                                    <Column width="8rem"><Text text="{i18n>columnPernr}" /></Column>
+                                    <Column width="12rem"><Text text="{i18n>columnBidderName}" /></Column>
+                                    <Column width="14rem"><Text text="{i18n>columnJobTitle}" /></Column>
+                                    <Column width="10rem"><Text text="{i18n>columnHeadquarters}" /></Column>
+                                    <Column width="10rem"><Text text="{i18n>columnPosting}" /></Column>
+                                    <Column width="10rem"><Text text="{i18n>columnAdjServiceDate}" /></Column>
+                                    <Column width="9rem"><Text text="{i18n>columnTiebreaker}" /></Column>
+                                    <Column width="10rem"><Text text="{i18n>columnDisposition}" /></Column>
+                                    <Column width="14rem"><Text text="{i18n>columnLastAction}" /></Column>
+                                    <Column width="18rem"><Text text="{i18n>columnActionReason}" /></Column>
+                                    <Column width="10rem"><Text text="{i18n>columnActionDate}" /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Navigation">
+                                        <cells>
+                                            <Text text="{posting>bidSequence}" />
+                                            <Text text="{posting>bidPriority}" />
+                                            <Text text="{posting>employeeId}" />
+                                            <Text text="{posting>bidderName}" wrapping="false" />
+                                            <Text text="{posting>jobTitle}" wrapping="false" />
+                                            <Text text="{posting>headquarters}" wrapping="false" tooltip="{posting>headquartersTitle}" />
+                                            <Text text="{posting>postingId}" />
+                                            <Text text="{posting>adjustedServiceDate}" />
+                                            <Text text="{posting>tieBreakCode}" />
+                                            <ObjectStatus text="{posting>disposition}" />
+                                            <Text text="{posting>lastAction}" wrapping="false" />
+                                            <Text text="{posting>actionReason}" wrapping="false" />
+                                            <Text text="{posting>actionDate}" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+                    </VBox>
+                </content>
+                <endButton>
+                    <Button text="{i18n>actionClose}" press=".onCloseBidsFocus" />
+                </endButton>
+            </Dialog>
+        </dependents>
+        <content>
+            <VBox class="sapUiResponsiveContentPadding sapUiSmallMarginBeginEnd">
+                <HBox alignItems="Center" class="sapUiTinyMarginBottom">
+                    <ObjectStatus
+                        text="{posting>/modeLabel}"
+                        state="Information" />
+                    <ObjectStatus
+                        text="{posting>/postingStatus}"
+                        visible="{= ${posting>/mode} === 'update' }"
+                        state="{= ${posting>/postingStatus} === 'Cancelled' ? 'Error' : 'Success' }"
+                        class="sapUiTinyMarginBegin" />
+                </HBox>
+
+                <Title
+                    text="{i18n>postingRequisitionDetailsTitle}"
+                    level="H3"
+                    class="sapUiSmallMarginTop sapUiTinyMarginBottom" />
+                <f:SimpleForm
+                    id="PostingRequisitionSummary"
+                    editable="false"
+                    layout="ResponsiveGridLayout"
+                    labelSpanXL="4"
+                    labelSpanL="4"
+                    labelSpanM="4"
+                    labelSpanS="12"
+                    adjustLabelSpan="false"
+                    emptySpanXL="0"
+                    emptySpanL="0"
+                    emptySpanM="0"
+                    emptySpanS="0"
+                    columnsXL="2"
+                    columnsL="2"
+                    columnsM="2"
+                    singleContainerFullSize="false">
+                    <core:Title text="{i18n>postingContextTitle}" />
+                    <Label text="{i18n>labelRequisitions}" />
+                    <Text text="{posting>/requisitionDisplay}" wrapping="true" />
+                    <Label text="{i18n>labelPostingId}" />
+                    <Text text="{posting>/postingId}" />
+                    <Label text="{i18n>labelJobCodeTitle}" />
+                    <Text text="{posting>/jobCodeDisplay}" wrapping="true" />
+                    <Label text="{i18n>labelHQCodeTitle}" />
+                    <Text text="{posting>/headquartersDisplay}" wrapping="true" />
+                    <Label text="{i18n>labelBidUnit}" />
+                    <Text text="{posting>/bidUnitDisplay}" wrapping="true" />
+                    <Label text="{i18n>labelBidCode}" />
+                    <Text text="{posting>/bidCode}" />
+                    <Label text="{i18n>labelLaborAgreementDept}" />
+                    <Text text="{posting>/laborAgreementDept}" />
+
+                    <core:Title text="{i18n>postingRequirementsTitle}" />
+                    <Label text="{i18n>labelClassALicense}" />
+                    <Text text="{posting>/classALicenseText}" />
+                    <Label text="{i18n>labelOverDVRatio}" />
+                    <Text text="{posting>/overDriverVehicleRatio}" />
+                    <Label text="{i18n>labelGasPoolDrugTest}" />
+                    <Text text="{posting>/gasPoolDrugTestText}" />
+                    <Label text="{i18n>labelPromoDemoArea}" />
+                    <Text text="{posting>/promoDemoArea}" />
+                    <Label text="{i18n>labelPointOfAssembly}" />
+                    <Text text="{posting>/pointOfAssembly}" wrapping="true" />
+                </f:SimpleForm>
+
+                <Title text="{i18n>postingDetailsTitle}" level="H3" class="sapUiMediumMarginTop sapUiTinyMarginBottom" />
+                <VBox width="100%">
+                    <Label text="{i18n>labelPostingStartDate}" required="true" labelFor="PostingStartDate" />
+                    <DatePicker
+                        id="PostingStartDate"
+                        width="100%"
+                        displayFormat="MM/dd/yyyy"
+                        valueFormat="yyyy-MM-dd"
+                        editable="{= (${posting>/mode} === 'create' || ${posting>/isEditMode}) &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                        value="{posting>/postingStartDate}"
+                        change=".onPostingStartDateChange" />
+
+                    <Label text="{i18n>labelPostingEndDate}" required="true" labelFor="PostingEndDate" class="sapUiTinyMarginTop" />
+                    <DatePicker
+                        id="PostingEndDate"
+                        width="100%"
+                        displayFormat="MM/dd/yyyy"
+                        valueFormat="yyyy-MM-dd"
+                        editable="{= (${posting>/mode} === 'create' || ${posting>/isEditMode}) &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                        value="{posting>/postingEndDate}"
+                        change=".onPostingEndDateChange" />
+
+                    <Label text="{i18n>labelPostingDescription}" required="true" labelFor="PostingDescription" class="sapUiTinyMarginTop" />
+                    <TextArea
+                        id="PostingDescription"
+                        width="100%"
+                        rows="4"
+                        maxLength="200"
+                        editable="{= (${posting>/mode} === 'create' || ${posting>/isEditMode}) &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                        value="{posting>/postingDescription}" />
+
+                    <Label text="{i18n>labelQualificationsSummary}" required="true" labelFor="PostingQualifications" class="sapUiTinyMarginTop" />
+                    <TextArea
+                        id="PostingQualifications"
+                        width="100%"
+                        rows="4"
+                        maxLength="200"
+                        editable="{= (${posting>/mode} === 'create' || ${posting>/isEditMode}) &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                        value="{posting>/qualificationsSummary}" />
+                </VBox>
+
+                <VBox
+                    visible="{= ${posting>/mode} === 'update' }"
+                    class="sapUiMediumMarginTop">
+                    <OverflowToolbar class="sapUiTinyMarginBottom">
+                        <Title text="{= 'Associated Bids (' + ${posting>/associatedBidCount} + ')' }" level="H3" />
+                        <ToolbarSpacer />
+                        <Button
+                            id="RefreshAssociatedBidsAction"
+                            text="{i18n>actionRefresh}"
+                            icon="sap-icon://refresh"
+                            type="Transparent"
+                            enabled="{= !${posting>/bidsBusy} }"
+                            press=".onRefreshAssociatedBids" />
+                        <Button
+                            text="{i18n>actionFocusOnBids}"
+                            icon="sap-icon://full-screen"
+                            type="Transparent"
+                            tooltip="{i18n>actionFocusOnBids}"
+                            visible="{= !${posting>/isEditMode} }"
+                            press=".onOpenBidsFocus" />
+                    </OverflowToolbar>
+                    <ScrollContainer
+                        width="100%"
+                        horizontal="true"
+                        vertical="false"
+                        focusable="true">
+                        <Table fixedLayout="false"
+                            id="PostingAssociatedBidsTable"
+                            width="100%"
+                            
+                            items="{posting>/associatedBids}"
+                            busy="{posting>/bidsBusy}"
+                            noDataText="{i18n>noBidsMessage}"
+                            growing="true"
+                            growingThreshold="20"
+                            sticky="ColumnHeaders"
+                            itemPress=".onAssociatedBidPress">
+                            <columns>
+                                <Column width="4rem"><Text text="Seq#" /></Column>
+                                <Column width="6rem"><Text text="Priority" /></Column>
+                                <Column width="8rem"><Text text="Pernr" /></Column>
+                                <Column width="12rem"><Text text="Bidder Name" /></Column>
+                                <Column width="14rem"><Text text="Job Title" /></Column>
+                                <Column width="10rem"><Text text="Headquarters" /></Column>
+                                <Column width="10rem"><Text text="Posting" /></Column>
+                                <Column width="10rem"><Text text="Adj. Service Date" /></Column>
+                                <Column width="9rem"><Text text="Tiebreaker" /></Column>
+                                <Column width="10rem"><Text text="Disposition" /></Column>
+                                <Column width="14rem"><Text text="Last Action" /></Column>
+                                <Column width="18rem"><Text text="Action Reason" /></Column>
+                                <Column width="10rem"><Text text="Action Date" /></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem type="Navigation">
+                                    <cells>
+                                        <Text text="{posting>bidSequence}" />
+                                        <Text text="{posting>bidPriority}" />
+                                        <Text text="{posting>employeeId}" />
+                                        <Text text="{posting>bidderName}" wrapping="false" />
+                                        <Text text="{posting>jobTitle}" wrapping="false" />
+                                        <Text text="{posting>headquarters}" wrapping="false" tooltip="{posting>headquartersTitle}" />
+                                        <Text text="{posting>postingId}" />
+                                        <Text text="{posting>adjustedServiceDate}" />
+                                        <Text text="{posting>tieBreakCode}" />
+                                        <ObjectStatus text="{posting>disposition}" />
+                                        <Text text="{posting>lastAction}" wrapping="false" />
+                                        <Text text="{posting>actionReason}" wrapping="false" />
+                                        <Text text="{posting>actionDate}" />
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </ScrollContainer>
+                </VBox>
+            </VBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer />
+                <Button
+                    id="CancelPostingEditAction"
+                    text="{i18n>postingCancelEditButton}"
+                    visible="{= ${posting>/mode} === 'update' &amp;&amp; ${posting>/isEditMode} &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                    press=".onCancelEdit" />
+                <Button
+                    id="CancelPostingAction"
+                    text="{i18n>postingCancelPostingButton}"
+                    type="Reject"
+                    visible="{= ${posting>/mode} === 'update' &amp;&amp; ${posting>/isEditMode} &amp;&amp; ${posting>/postingStatus} !== 'Cancelled' }"
+                    press=".onCancelPosting" />
+                <Button
+                    id="PostingPrimaryAction"
+                    text="{posting>/actionText}"
+                    type="Emphasized"
+                    visible="{= ${posting>/mode} === 'create' || (${posting>/mode} === 'update' &amp;&amp; ${posting>/isEditMode} &amp;&amp; ${posting>/postingStatus} !== 'Cancelled') }"
+                    press=".onSave" />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

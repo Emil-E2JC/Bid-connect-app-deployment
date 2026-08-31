@@ -1,0 +1,64 @@
+<core:FragmentDefinition
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:macros="sap.fe.macros"
+    xmlns:macrosTable="sap.fe.macros.table">
+
+    <VBox
+        id="PostingBidSection"
+        core:require="{ handler: 'htr/e0006/bidconnect/requisitionsearch/ext/fragment/BidsAction' }">
+
+        <MessageStrip
+            visible="{= !%{postingBids>/postingKey} }"
+            text="{i18n>bidListSelectPostingHint}"
+            type="Information"
+            showIcon="true"
+            class="sapUiTinyMarginBottom" />
+
+        <macros:Table
+            id="BidListTable"
+            metaPath="/BidSubmissions/@com.sap.vocabularies.UI.v1.LineItem#Bids"
+            header="{= %{postingBids>/postingKey} ? 'Bids for ' + (%{postingBids>/postingId} || 'Selected Posting') : 'Posting Bids' }"
+            visible="{= !!%{postingBids>/postingKey} }"
+            initialLoad="true"
+            isSearchable="false"
+            condensedTableLayout="true"
+            enableAutoColumnWidth="true"
+            enableFullScreen="true"
+            disableCopyToClipboard="true"
+            personalization="Column,Sort,Filter,Group"
+            readOnly="true"
+            selectionMode="Multi"
+            beforeRebindTable="handler.onBeforeRebindBidTable"
+            rowPress="handler.onPressRowBidTable">
+
+            <macros:actions>
+                <macrosTable:Action
+                    id="refreshBids"
+                    key="refreshBids"
+                    text="{i18n>actionRefreshBids}"
+                    press="handler.onRefreshBidList" />
+
+                <macrosTable:Action
+                    id="details"
+                    key="details"
+                    text="{i18n>actionDetails}"
+                    press="handler.onPressBidDetail"
+                    requiresSelection="true" />
+
+                <macrosTable:Action
+                    id="massAction"
+                    key="massAction"
+                    text="{i18n>actionMassAction}"
+                    press="handler.onPressMassAction"
+                    requiresSelection="true" />
+            </macros:actions>
+            <macrosTable:Column header="{i18n>columnSubmissionDate}">
+                <Text text="{parts: [{path: 'submissionDateTime'}], formatter: 'handler.formatDate'}" />
+            </macrosTable:Column>
+            <macrosTable:Column header="{i18n>columnActionDate}">
+                <Text text="{parts: [{path: 'lastActionDate'}], formatter: 'handler.formatDate'}" />
+            </macrosTable:Column>
+        </macros:Table>
+    </VBox>
+</core:FragmentDefinition>

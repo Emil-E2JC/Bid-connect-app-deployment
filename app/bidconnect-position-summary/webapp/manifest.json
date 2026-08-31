@@ -1,0 +1,287 @@
+{
+  "_version": "1.86.0",
+  "sap.app": {
+    "id": "htr.e0006.bidconnect.positionsummary",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:fpm",
+      "version": "1.29.0",
+      "toolsId": "b72c2895-accc-4079-9c64-3fbcb1939ca0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/leader/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "localAnnotations": {
+      "uri": "annotations/annotations.xml",
+      "type": "ODataAnnotation",
+      "settings": {
+        "localUri": "annotations/annotations.xml"
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "bidConnect-positionSummary": {
+          "semanticObject": "bidConnect",
+          "action": "positionSummary",
+          "title": "{{bidConnect-positionSummary.flpTitle}}",
+          "subTitle": "{{bidConnect-positionSummary.flpSubtitle}}",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://employee",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.150.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.core": {},
+        "sap.fe.macros": {},
+        "sap.fe.templates": {},
+        "sap.f": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "htr.e0006.bidconnect.positionsummary.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "synchronizationMode": "None",
+          "updateGroupId": "requisitionUpdateGroup"
+        }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties"
+      },
+      "leaderReviewBids": {
+        "type": "sap.ui.model.json.JSONModel",
+        "settings": {
+          "visible": false
+        }
+      }
+    },
+    "resources": {
+      "css": []
+    },
+    "routing": {
+      "config": {
+        "flexibleColumnLayout": {
+          "defaultTwoColumnLayoutType": "TwoColumnsMidExpanded",
+          "defaultThreeColumnLayoutType": "ThreeColumnsMidExpanded"
+        },
+        "routerClass": "sap.f.routing.Router"
+      },
+      "routes": [
+        {
+          "name": "EligiblePositionsMainPage",
+          "pattern": ":?query:",
+          "target": [
+            "EligiblePositionsMainPage"
+          ]
+        },
+        {
+          "name": "RequisitionsObjectPage",
+          "pattern": "Requisitions({RequisitionsKey}):?query:",
+          "target": [
+            "EligiblePositionsMainPage",
+            "RequisitionsObjectPage"
+          ]
+        }
+      ],
+      "targets": {
+        "EligiblePositionsMainPage": {
+          "type": "Component",
+          "id": "EligiblePositionsMainPage",
+          "name": "sap.fe.core.fpm",
+          "options": {
+            "settings": {
+              "navigation": {
+                "Requisitions": {
+                  "detail": {
+                    "route": "RequisitionsObjectPage"
+                  }
+                }
+              },
+              "contextPath": "/EligiblePositions",
+              "viewName": "htr.e0006.bidconnect.positionsummary.ext.view.Main"
+            }
+          },
+          "controlAggregation": "beginColumnPages",
+          "contextPattern": ""
+        },
+        "RequisitionsObjectPage": {
+          "type": "Component",
+          "id": "RequisitionsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "navigation": {},
+              "contextPath": "/Requisitions",
+              "editableHeaderContent": false,
+              "capabilities": {
+                "updateRestrictions": {
+                  "Updatable": false
+                }
+              },
+              "content": {
+                "body": {
+                  "sections": {
+                    "RequisitionDetails": {
+                      "template": "htr.e0006.bidconnect.positionsummary.ext.fragment.RequisitionDetails",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "JobDescFacet"
+                      },
+                      "title": "Requisition Details"
+                    },
+                    "LeaderReviewBids": {
+                      "template": "htr.e0006.bidconnect.positionsummary.ext.fragment.LeaderReviewBids",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "RequisitionDetails"
+                      },
+                      "title": "Bidders Shared for Hiring Leader Review"
+                    }
+                  }
+                },
+                "footer": {
+                  "actions": {
+                    "Submit": {
+                      "press": "htr.e0006.bidconnect.positionsummary.ext.view.CreateRequisitionActions.onPressSendToApproval",
+                      "visible": "{= %{status} === 'Draft' && %{requisitionView>/isEditing} }",
+                      "enabled": true,
+                      "text": "Send to Approval",
+                      "type": "Emphasized"
+                    },
+                    "Draft": {
+                      "press": "htr.e0006.bidconnect.positionsummary.ext.view.CreateRequisitionActions.onPressSave",
+                      "visible": "{= %{status} === 'Draft' && %{requisitionView>/isEditing} }",
+                      "enabled": true,
+                      "text": "Save"
+                    },
+                    "Cancel": {
+                      "press": "htr.e0006.bidconnect.positionsummary.ext.view.CreateRequisitionActions.onPressCancel",
+                      "visible": "{= %{status} === 'Draft' && %{requisitionView>/isEditing} }",
+                      "enabled": true,
+                      "text": "Cancel Req",
+                      "type": "Reject"
+                    }
+                  }
+                },
+                "header": {
+                  "actions": {
+                    "Edit": {
+                      "press": "htr.e0006.bidconnect.positionsummary.ext.view.CreateRequisitionActions.onPressEdit",
+                      "visible": "{= %{requisitionView>/canEdit} && !%{requisitionView>/isEditing} }",
+                      "enabled": true,
+                      "text": "Edit",
+                      "icon": "sap-icon://edit"
+                    },
+                    "Refresh": {
+                      "press": "htr.e0006.bidconnect.positionsummary.ext.view.CreateRequisitionActions.onPressRefresh",
+                      "visible": true,
+                      "enabled": "{= !%{requisitionView>/isEditing} }",
+                      "text": "Refresh",
+                      "icon": "sap-icon://refresh"
+                    },
+                    "Back": {
+                      "press": "htr.e0006.bidconnect.positionsummary.ext.view.CreateRequisitionActions.onPressBack",
+                      "visible": true,
+                      "enabled": true,
+                      "text": "Back"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "controlAggregation": "midColumnPages",
+          "contextPattern": "/Requisitions({RequisitionsKey})"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "sap.fe.templates.RootContainer.view.Fcl",
+      "type": "XML",
+      "async": true,
+      "id": "appRootView"
+    },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.fe.templates.ObjectPage.ObjectPageController": {
+            "controllerName": "htr.e0006.bidconnect.positionsummary.ext.controller.RequisionObjectPage"
+          }
+        }
+      }
+    }
+  },
+  "sap.fe": {
+    "app": {
+      "enableLazyLoading": true,
+      "share": {
+        "showSendEmail": false,
+        "showShareInWorkzone": false,
+        "showSaveAsTile": false,
+        "showCollaborationManager": false,
+        "teams": {
+          "showMsTeamsOptions": false
+        }
+      }
+    }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "htre0006bidconnect"
+  }
+}

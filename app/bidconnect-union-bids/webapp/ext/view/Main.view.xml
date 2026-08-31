@@ -1,0 +1,103 @@
+<mvc:View
+    xmlns:core="sap.ui.core"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:macros="sap.fe.macros"
+    xmlns:table="sap.fe.macros.table"
+    controllerName="htr.e0006.bidconnect.candidate.ext.view.Main">
+    <Page id="Page" title="{i18n>pageTitle}">
+        <content>
+            <VBox id="UnionBidsContainer" class="sapUiSmallMarginTop">
+
+                <Panel id="InstructionsPanel" class="sapUiTinyMarginBottom" expandable="true" expanded="true" headerText="{i18n>panelInstructions}" visible="{= !!${candidateUi>/bidderInstructionsHtml} }">
+                    <content>
+                        <VBox id="InstructionsContent" class="sapUiSmallMargin">
+                            <FormattedText
+                                id="ConfiguredBidderInstructions"
+                                htmlText="{candidateUi>/bidderInstructionsHtml}" />
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <HBox
+                    id="UnionBidsSearchVariantBar"
+                    width="100%"
+                    justifyContent="End"
+                    class="sapUiTinyMarginBottom">
+                    <macros:VariantManagement
+                        id="UnionBidsSearchVariants"
+                        for="mainFilterBar,TablePostings,TableBids"
+                        showSetAsDefault="true"
+                        headerLevel="H2" />
+                </HBox>
+
+                <macros:FilterBar
+                    id="mainFilterBar"
+                    initialLoad="Enabled"
+                    metaPath="/Postings/@com.sap.vocabularies.UI.v1.SelectionFields" />
+
+                <IconTabBar id="idIconTabBar" class="sapUiResponsiveContentPadding" expandable="false">
+                    <items>
+                        <IconTabFilter id="idActiveTab" text="{i18n>tabActivePostings}" key="activePostings">
+                            <content>
+                                <VBox id="idActiveBox" class="sapUiTinyMarginTop">
+                                    <macros:Table
+                                        id="TablePostings"
+                                        header="{i18n>tableHeaderActivePostings}"
+                                        initialLoad="true"
+                                        type="ResponsiveTable"
+                                        selectionMode="None"
+                                        enableAutoColumnWidth="true"
+                                        personalization="Sort,Column,Filter,Group"
+                                        disableCopyToClipboard="true"
+                                        metaPath="/Postings/@com.sap.vocabularies.UI.v1.LineItem"
+                                        filterBar="mainFilterBar"
+                                        selectionVariant="/Postings/@com.sap.vocabularies.UI.v1.SelectionVariant#ActivePostings"
+                                        rowPress=".onPressPostingRow">
+                                        <macros:actions>
+                                            <table:Action
+                                                id="refresh-active-postings"
+                                                key="refresh-active-postings"
+                                                text="{i18n>actionRefresh}"
+                                                press=".onRefreshActivePostings"
+                                                requiresSelection="false" />
+                                        </macros:actions>
+                                    </macros:Table>
+                                </VBox>
+                            </content>
+                        </IconTabFilter>
+
+                        <IconTabFilter id="idHistoryTab" text="{i18n>tabBidHistory}" key="bidHistory">
+                            <content>
+                                <VBox id="idHistoryBox" class="sapUiTinyMarginTop">
+                                    <macros:Table
+                                        id="TableBids"
+                                        header="{i18n>tableHeaderBidHistory}"
+                                        type="ResponsiveTable"
+                                        selectionMode="None"
+                                        enableAutoColumnWidth="true"
+                                        personalization="Sort,Column,Filter,Group"
+                                        disableCopyToClipboard="true"
+                                        metaPath="/Bids/@com.sap.vocabularies.UI.v1.LineItem"
+                                        rowPress=".onPressBidRow">
+                                        <macros:actions>
+                                            <table:Action
+                                                id="refresh-bid-history"
+                                                key="refresh-bid-history"
+                                                text="{i18n>actionRefresh}"
+                                                press=".onRefreshBidHistory"
+                                                requiresSelection="false" />
+                                        </macros:actions>
+                                        <table:Column header="{i18n>columnSubmittedAt}">
+                                            <Text text="{parts: [{path: 'submissionDateTime'}], formatter: '.formatDate'}" />
+                                        </table:Column>
+                                    </macros:Table>
+                                </VBox>
+                            </content>
+                        </IconTabFilter>
+                    </items>
+                </IconTabBar>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

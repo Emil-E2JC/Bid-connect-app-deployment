@@ -1,0 +1,41 @@
+<core:FragmentDefinition
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog id="massActionDialog" title="Mass Action" contentWidth="480px">
+        <content>
+            <f:SimpleForm id="massActionForm"
+                editable="true"
+                layout="ResponsiveGridLayout"
+                labelSpanL="4" labelSpanM="4" labelSpanS="12"
+                columnsL="1" columnsM="1">
+
+                <f:content>
+                    <Label text="Action" required="true" />
+                    <Select id="idMassActionSelect"
+                        selectedKey="{massAction>/actionId}"
+                        items="{path: 'massAction>/availableActions', templateShareable: false}">
+                        <core:Item key="{massAction>actionId}" text="{massAction>displayText}" />
+                    </Select>
+
+                    <Label text="Reason" required="true" />
+                    <Select id="idMassReasonSelect"
+                        selectedKey="{massAction>/reasonId}"
+                        items="{path: 'massAction>/availableReasons', templateShareable: false}">
+                        <core:Item key="{massAction>reasonId}" text="{massAction>displayText}" />
+                    </Select>
+
+                    <Label text="Notes" required="{massAction>/notesRequired}" />
+                    <TextArea id="idMassActionNotes" value="{massAction>/notes}" rows="3" maxLength="256" width="100%" />
+                </f:content>
+            </f:SimpleForm>
+        </content>
+        <beginButton>
+            <Button id="idMassActionConfirm" text="Confirm" type="Emphasized" />
+        </beginButton>
+        <endButton>
+            <Button id="idMassActionCancel" text="Cancel" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Direct Test</title>
+<script id="sap-ui-bootstrap"
+ src="https://ui5.sap.com/1.150.0/resources/sap-ui-core.js"
+ data-sap-ui-theme="sap_horizon"
+ data-sap-ui-libs="sap.m,sap.ui.core,sap.ui.layout,sap.ui.unified"
+ data-sap-ui-async="true"
+ data-sap-ui-resourceroots='{"htr.e0006.bidconnect.admin":"./"}'></script>
+<script>
+sap.ui.getCore().attachInit(async function(){
+  try {
+    const JSONModel = await sap.ui.requireSync("sap/ui/model/json/JSONModel");
+    sap.ui.getCore().setModel(new JSONModel({
+      BidPriorityRules: [], BidPriorityEvaluations: [], BidPriorityRuns: [],
+      HeadquarterBidRights: [], JobLOPs: [], ServiceRepresentativeJobCodes: [],
+      VacancyReasons: [], Locations: [], Headquarter: [], BidUnits: [], Unions: [], JobCodes: [], PicklistValues: [],
+      ApplicantActions: [], ApplicantActionReasons: [], NextAvailableActions: [], AwardDispositions: [], NextAvailableAwardDispositions: []
+    }));
+    const XMLView = await sap.ui.requireSync("sap/ui/core/mvc/XMLView");
+    const v = await XMLView.create({viewName:"htr.e0006.bidconnect.admin.view.Main"});
+    v.placeAt("content");
+    window.__VIEW_OK=true;
+  } catch(e) { console.error("VIEW_CREATE_FAILED", e && e.stack || e); document.body.innerText='FAILED: '+(e && e.stack || e); window.__VIEW_ERROR=String(e && e.stack || e); }
+});
+</script></head><body class="sapUiBody"><div id="content"></div></body></html>

@@ -1,0 +1,635 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    xmlns:uxap="sap.uxap"
+    controllerName="htr.e0006.bidconnect.requisitionsearch.ext.controller.BidDetail">
+
+    <Page id="customBidDetailPage" showHeader="true" showFooter="{bidUi>/editMode}" enableScrolling="false">
+        <customHeader>
+            <OverflowToolbar id="idBidderHeaderToolbar">
+                <Title
+                    id="idBidderPageTitle"
+                    level="H4"
+                    text="{= ${bidExtra>/bidder/bidEventId} ? 'Bidder Details - ' + ${bidExtra>/bidder/bidEventId} : 'Bidder Details'}" />
+                <ToolbarSpacer />
+                <Button
+                    id="idBidEditButton"
+                    text="Edit"
+                    icon="sap-icon://edit"
+                    type="Emphasized"
+                    visible="false"
+                    press=".onEdit" />
+                <Button
+                    id="idBidderFullScreenButton"
+                    icon="{fclState>/icon}"
+                    type="Transparent"
+                    tooltip="{fclState>/tooltip}"
+                    press=".onToggleFullScreen" />
+                <Button
+                    id="idCloseBidderDetailsButton"
+                    icon="sap-icon://decline"
+                    type="Transparent"
+                    tooltip="Close Bidder Details"
+                    press=".onClose" />
+            </OverflowToolbar>
+        </customHeader>
+
+        <content>
+            <uxap:ObjectPageLayout
+                id="idBidderObjectPage"
+                height="100%"
+                showAnchorBar="true"
+                upperCaseAnchorBar="false"
+                useIconTabBar="false"
+                showHeaderContent="false"
+                alwaysShowContentHeader="false"
+                preserveHeaderStateOnScroll="true">
+                <uxap:sections>
+                    <uxap:ObjectPageSection id="idBidderInformationSection" title="Bidder Information" titleUppercase="false">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idBidderInformationSubSection">
+                                <uxap:blocks>
+                                    <VBox class="sapUiResponsiveContentPadding">
+                                        <f:SimpleForm
+                                            id="idEmployeeForm"
+                                            editable="false"
+                                            layout="ResponsiveGridLayout"
+                                            labelSpanXL="4"
+                                            labelSpanL="4"
+                                            labelSpanM="4"
+                                            labelSpanS="12"
+                                            columnsXL="2"
+                                            columnsL="2"
+                                            columnsM="2"
+                                            binding="{bidExtra>/bidder}">
+                                            <f:content>
+                                                <core:Title text="Personal Details" />
+                                                <Label text="Last Name" />
+                                                <Text text="{bidExtra>legalLastName}" />
+                                                <Label text="First Name" />
+                                                <Text text="{bidExtra>legalFirstName}" />
+                                                <Label text="Employee ID" />
+                                                <Text text="{bidExtra>employeeId}" />
+                                                <Label text="LAN ID" />
+                                                <Text text="{bidExtra>lanId}" />
+                                                <Label text="Work Email" />
+                                                <Text text="{bidExtra>workEmail}" />
+                                                <Label text="Employment Type" />
+                                                <Text text="{bidExtra>employmentType}" />
+
+                                                <core:Title text="Organization" />
+                                                <Label text="Headquarters" />
+                                                <Text text="{bidExtra>headquarterDescription}" />
+                                                <Label text="Location" />
+                                                <Text text="{bidExtra>locationDescription}" />
+                                                <Label text="Union" />
+                                                <Text text="{bidExtra>unionDescription}" />
+                                                <Label text="Department" />
+                                                <Text text="{bidExtra>department}" />
+                                                <Label text="Division" />
+                                                <Text text="{bidExtra>division}" />
+                                                <Label text="Cost Center" />
+                                                <Text text="{bidExtra>costCenter}" />
+
+                                                <core:Title text="Position &amp; Pay" />
+                                                <Label text="Current Position" />
+                                                <Text text="{bidExtra>currentPositionTitle}" />
+                                                <Label text="Position ID" />
+                                                <Text text="{bidExtra>currentPositionId}" />
+                                                <Label text="Current Job" />
+                                                <Text text="{bidExtra>currentJobDescription}" />
+                                                <Label text="Work Schedule" />
+                                                <Text text="{bidExtra>currentWorkSchedule}" />
+                                                <Label text="Manager" />
+                                                <Text text="{bidExtra>managerName}" />
+                                                <Label text="Pay Scale Group" />
+                                                <Text text="{bidExtra>payScaleGroup}" />
+                                                <Label text="Pay Scale Level" />
+                                                <Text text="{bidExtra>payScaleLevel}" />
+                                                <Label text="Career Stage" />
+                                                <Text text="{bidExtra>careerStage}" />
+
+                                                <core:Title text="Bid Eligibility" />
+                                                <Label text="Tie-Break Code" />
+                                                <Text text="{bidExtra>tieBreakCode}" />
+                                                <Label text="Priority Ranking" />
+                                                <ObjectStatus
+                                                    text="{= ${bidExtra>/eligibility/priorityRanking} || 'Not Assigned' }"
+                                                    state="{= ${bidExtra>/eligibility/priorityRanking} ? 'Success' : 'Information' }" />
+                                                <Label text="Hire Date" />
+                                                <Text text="{path: 'bidExtra>hireDate', formatter: '.formatDate'}" />
+                                                <Label text="Adjusted Service Date" />
+                                                <Text text="{path: 'bidExtra>adjustedServiceDate', formatter: '.formatDate'}" />
+                                                <Label text="A-Rights" />
+                                                <Text text="{= ${bidExtra>bidARights} ? 'Yes' : 'No'}" />
+                                                <Label text="Top of Rate" />
+                                                <Text text="{= ${bidExtra>topOfRateIndicator} ? 'Yes' : 'No'}" />
+                                                <Label text="Probation Status" />
+                                                <Text text="{= ${bidExtra>probationStatus} ? 'Yes' : 'No'}" />
+                                            </f:content>
+                                        </f:SimpleForm>
+                                    </VBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+
+                    <uxap:ObjectPageSection id="idResumeSection" title="Resume" titleUppercase="false" visible="{= !!${bidExtra>/bidder/resumeFileName} }">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idResumeSubSection">
+                                <uxap:blocks>
+                                    <HBox alignItems="Center" class="sapUiSmallMargin">
+                                        <core:Icon src="sap-icon://attachment" class="sapUiSmallMarginEnd" />
+                                        <Link
+                                            id="idCjbtResumeLink"
+                                            text="{bidExtra>/bidder/resumeFileName}"
+                                            press=".onResumeDownload" />
+                                    </HBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+
+                    <uxap:ObjectPageSection id="idAssessmentResultsSection" title="Assessment Results" titleUppercase="false">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idAssessmentResultsSubSection">
+                                <uxap:blocks>
+                                    <VBox class="sapUiResponsiveContentPadding">
+                                        <Table fixedLayout="false"
+                                            id="idAssessmentsTable"
+                                            items="{bidExtra>/assessments}"
+                                            noDataText="No assessment results are available for this Bidder.">
+                                            <columns>
+                                                <Column><Text text="Assessment Type" /></Column>
+                                                <Column><Text text="Status" /></Column>
+                                                <Column><Text text="Date" /></Column>
+                                                <Column><Text text="Assessor" /></Column>
+                                                <Column><Text text="Remarks" /></Column>
+                                            </columns>
+                                            <items>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{bidExtra>assessmentType}" />
+                                                        <ObjectStatus
+                                                            text="{bidExtra>status}"
+                                                            state="{= ${bidExtra>status} === 'Passed' ? 'Success' : ${bidExtra>status} === 'Failed' ? 'Error' : 'Information'}" />
+                                                        <Text text="{path: 'bidExtra>assessmentDate', formatter: '.formatDate'}" />
+                                                        <Text text="{bidExtra>assessor}" />
+                                                        <Text text="{bidExtra>remarks}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </items>
+                                        </Table>
+                                    </VBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+
+                    <uxap:ObjectPageSection id="idEligibilityDetailsSection" title="Eligibility Details" titleUppercase="false">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idEligibilityDetailsSubSection">
+                                <uxap:blocks>
+                                    <VBox class="sapUiResponsiveContentPadding">
+                                        <f:SimpleForm
+                                            id="idEligibilityForm"
+                                            editable="false"
+                                            layout="ResponsiveGridLayout"
+                                            labelSpanXL="4"
+                                            labelSpanL="4"
+                                            labelSpanM="4"
+                                            labelSpanS="12"
+                                            columnsXL="2"
+                                            columnsL="2"
+                                            columnsM="2"
+                                            binding="{bidExtra>/eligibility}">
+                                            <f:content>
+                                                <core:Title text="Union Rules Priority" />
+                                                <Label text="Priority Ranking" />
+                                                <ObjectStatus
+                                                    text="{= ${bidExtra>priorityRanking} || 'Not Assigned' }"
+                                                    state="{= ${bidExtra>priorityRanking} ? 'Success' : 'Information' }" />
+                                                <Label text="Priority Scenario" />
+                                                <Text text="{bidExtra>priorityScenario}" />
+                                                <Label text="Priority Status" />
+                                                <ObjectStatus
+                                                    text="{bidExtra>priorityStatus}"
+                                                    state="{= ${bidExtra>priorityStatus} === 'Matched' ? 'Success' : ${bidExtra>priorityStatus} === 'Error' ? 'Error' : 'Information' }" />
+                                                <Label text="Priority Assigned At" />
+                                                <Text text="{path: 'bidExtra>priorityAssignedAt', formatter: '.formatDateTimeWithTimezone'}" />
+                                                <Label text="Matched Rule" />
+                                                <Text text="{bidExtra>priorityRuleDescription}" wrapping="true" />
+
+                                                <core:Title text="Eligibility Checks" />
+                                                <Label text="Disciplinary Restriction" />
+                                                <Text text="{bidExtra>disciplinaryRestriction}" />
+                                                <Label text="Restriction Date" />
+                                                <Text text="{path: 'bidExtra>restrictionDate', formatter: '.formatDate'}" />
+                                                <Label text="Recall/Layoff Status" />
+                                                <Text text="{bidExtra>recallLayoffStatus}" />
+                                                <Label text="Rehire Eligibility" />
+                                                <Text text="{bidExtra>rehireEligibility}" />
+                                                <Label text="Required Certifications" />
+                                                <Text text="{bidExtra>requiredCertifications}" />
+                                                <Label text="License Expiration" />
+                                                <Text text="{path: 'bidExtra>licenseExpiration', formatter: '.formatDate'}" />
+                                                <Label text="Medical Fitness Clearance" />
+                                                <Text text="{bidExtra>medicalFitnessClearance}" />
+                                            </f:content>
+                                        </f:SimpleForm>
+                                    </VBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+
+                    <uxap:ObjectPageSection id="idActivePDSection" title="Active PD" titleUppercase="false">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idActivePDSubSection">
+                                <uxap:blocks>
+                                    <VBox class="sapUiResponsiveContentPadding">
+                                        <Table fixedLayout="false"
+                                            id="idActivePDTable"
+                                            items="{bidExtra>/activePD}"
+                                            noDataText="No active PD records are available for this employee.">
+                                            <columns>
+                                                <Column><Text text="PD Code" /></Column>
+                                                <Column><Text text="Description" /></Column>
+                                                <Column><Text text="Start Date" /></Column>
+                                                <Column><Text text="End Date" /></Column>
+                                                <Column><Text text="Status" /></Column>
+                                            </columns>
+                                            <items>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{bidExtra>pdCode}" />
+                                                        <Text text="{bidExtra>description}" />
+                                                        <Text text="{path: 'bidExtra>startDate', formatter: '.formatDate'}" />
+                                                        <Text text="{path: 'bidExtra>endDate', formatter: '.formatDate'}" />
+                                                        <ObjectStatus text="{bidExtra>status}" state="Success" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </items>
+                                        </Table>
+                                    </VBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+
+                    <uxap:ObjectPageSection id="idTakeActionSection" title="Take Action" titleUppercase="false">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idTakeActionSubSection">
+                                <uxap:blocks>
+                                    <VBox class="sapUiResponsiveContentPadding">
+                                        <f:SimpleForm
+                                            id="idTakeActionForm"
+                                            editable="true"
+                                            layout="ResponsiveGridLayout"
+                                            labelSpanXL="4"
+                                            labelSpanL="4"
+                                            labelSpanM="4"
+                                            labelSpanS="12"
+                                            columnsXL="1"
+                                            columnsL="1"
+                                            columnsM="1">
+                                            <f:content>
+                                                <Label text="Action" required="{bidUi>/editMode}" />
+                                                <VBox width="100%">
+                                                    <Text
+                                                        visible="{= !${bidUi>/editMode} }"
+                                                        text="{bidExtra>/bidder/currentActionDescription}" />
+                                                    <Select
+                                                        id="idActionSelect"
+                                                        visible="{bidUi>/editMode}"
+                                                        enabled="{bidUi>/editMode}"
+                                                        forceSelection="false"
+                                                        width="100%"
+                                                        items="{path: 'bidAction>/availableActions', templateShareable: false}"
+                                                        selectedKey="{bidAction>/actionId}"
+                                                        change=".onActionChange">
+                                                        <core:Item key="{bidAction>actionId}" text="{bidAction>displayText}" />
+                                                    </Select>
+                                                </VBox>
+                                                <Label text="Reason" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/reasonRequired} }" />
+                                                <VBox width="100%">
+                                                    <Text
+                                                        visible="{= !${bidUi>/editMode} }"
+                                                        text="{bidExtra>/bidder/currentReasonDescription}" />
+                                                    <Select
+                                                        id="idReasonSelect"
+                                                        visible="{bidUi>/editMode}"
+                                                        enabled="{bidUi>/editMode}"
+                                                        forceSelection="false"
+                                                        width="100%"
+                                                        items="{path: 'bidAction>/availableReasons', templateShareable: false}"
+                                                        selectedKey="{bidAction>/reasonId}"
+                                                        change=".onReasonChange">
+                                                        <core:Item key="{bidAction>reasonId}" text="{bidAction>displayText}" />
+                                                    </Select>
+                                                </VBox>
+                                                <Label text="Override Priority" visible="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 1 }" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 1 }" />
+                                                <VBox visible="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 1 }" width="100%">
+                                                    <HBox alignItems="Center" width="100%">
+                                                        <ObjectStatus text="{= 'Current: ' + (${bidAction>/currentPriority} || 'Blank') }" state="Information" class="sapUiTinyMarginEnd" />
+                                                        <Input
+                                                            id="idOverridePriority"
+                                                            value="{bidAction>/overridePriority}"
+                                                            liveChange=".onPriorityOverrideChange"
+                                                            maxLength="3"
+                                                            placeholder="1-3 characters"
+                                                            width="8rem" />
+                                                    </HBox>
+                                                    <Text text="The override is audited and recalculates the Posting-wide Bid sequence." class="sapUiTinyMarginTop" />
+                                                </VBox>
+                                                <Label text="Notes" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/notesRequired} }" />
+                                                <VBox width="100%">
+                                                    <Text
+                                                        visible="{= !${bidUi>/editMode} }"
+                                                        text="{= ${bidExtra>/bidder/currentNotes} || 'No notes recorded' }" />
+                                                    <TextArea
+                                                        id="idActionNotes"
+                                                        visible="{bidUi>/editMode}"
+                                                        value="{bidAction>/notes}"
+                                                        editable="{bidUi>/editMode}"
+                                                        liveChange=".onActionFieldChanged"
+                                                        rows="3"
+                                                        maxLength="256"
+                                                        width="100%" />
+                                                </VBox>
+                                            </f:content>
+                                        </f:SimpleForm>
+
+                                        <Title text="Action History" level="H4" class="sapUiMediumMarginTop sapUiSmallMarginBottom" />
+                                        <Table fixedLayout="false" id="idBidActionsTable" items="{bidExtra>/actionHistory}" noDataText="No Bid actions have been recorded.">
+                                            <columns>
+                                                <Column><Text text="Effective Date" /></Column>
+                                                <Column><Text text="Action" /></Column>
+                                                <Column><Text text="Reason" /></Column>
+                                                <Column><Text text="Disposition" /></Column>
+                                                <Column><Text text="User ID" /></Column>
+                                                <Column><Text text="Notes" /></Column>
+                                            </columns>
+                                            <items>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{path: 'bidExtra>effectiveDate', formatter: '.formatDate'}" />
+                                                        <Text text="{bidExtra>actionDescription}" />
+                                                        <Text text="{bidExtra>reasonDescription}" />
+                                                        <Text text="{bidExtra>disposition}" />
+                                                        <Text text="{bidExtra>userId}" />
+                                                        <Text text="{bidExtra>notes}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </items>
+                                        </Table>
+                                    </VBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+
+                    <uxap:ObjectPageSection
+                        id="idAwardOfferSection"
+                        title="Award Offer"
+                        titleUppercase="false"
+                        visible="{= ${bidExtra>/awardOffer/exists} || (${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40) }">
+                        <uxap:subSections>
+                            <uxap:ObjectPageSubSection id="idAwardOfferSubSection">
+                                <uxap:blocks>
+                                    <VBox class="sapUiResponsiveContentPadding">
+                                        <MessageStrip
+                                            visible="{= !${awardEdit>/exists} &amp;&amp; ${bidAction>/selectedActionType} === 40 }"
+                                            text="An Award Offer will be created when the Award action is submitted."
+                                            type="Information"
+                                            showIcon="true"
+                                            class="sapUiSmallMarginBottom" />
+                                        <MessageStrip
+                                            visible="{= ${bidUi>/editMode} &amp;&amp; !!${awardAllocation>/message} &amp;&amp; !${awardAllocation>/currentAllocation} }"
+                                            text="{awardAllocation>/message}"
+                                            type="Information"
+                                            showIcon="true"
+                                            class="sapUiSmallMarginBottom" />
+                                        <VBox width="100%">
+                                            <!-- Offer Details are deliberately first and full-width. -->
+                                            <f:SimpleForm
+                                                id="idAwardOfferFormLeft"
+                                                editable="true"
+                                                layout="ResponsiveGridLayout"
+                                                labelSpanXL="3"
+                                                labelSpanL="3"
+                                                labelSpanM="4"
+                                                labelSpanS="12"
+                                                columnsXL="2"
+                                                columnsL="2"
+                                                columnsM="1">
+                                                <f:content>
+                                                    <core:Title text="Offer Details" />
+                                                    <Label text="Report Date" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{awardEdit>/reportDate}" />
+                                                        <DatePicker
+                                                            visible="{bidUi>/editMode}"
+                                                            value="{awardEdit>/reportDate}"
+                                                            valueFormat="yyyy-MM-dd"
+                                                            displayFormat="MM/dd/yyyy"
+                                                            maxDate="{awardLookup>/maxReportDate}"
+                                                            width="100%"
+                                                            change=".onAwardFieldChanged" />
+                                                        <Text
+                                                            visible="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }"
+                                                            text="Defaults to 11 business days; may be moved earlier but not later."
+                                                            class="sapUiTinyMarginTop" />
+                                                    </VBox>
+
+                                                    <Label text="Award Status" />
+                                                    <ObjectStatus
+                                                        text="{= ${awardEdit>/status} || 'Pending' }"
+                                                        state="{= ${awardEdit>/status} === 'AwardFilled' || ${awardEdit>/status} === 'Completed' ? 'Success' : ${awardEdit>/status} === 'Rescinded' || ${awardEdit>/status} === 'Cancelled' || ${awardEdit>/status} === 'Declined' ? 'Error' : 'Information' }" />
+
+                                                    <Label text="Contract Section" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${awardEdit>/contractSectionDescription} || ${awardEdit>/contractSection} || 'Not maintained' }" />
+                                                        <Select
+                                                            visible="{bidUi>/editMode}"
+                                                            selectedKey="{awardEdit>/contractSection}"
+                                                            forceSelection="false"
+                                                            width="100%"
+                                                            change=".onContractSectionChange"
+                                                            items="{awardLookup>/filteredContractSections}">
+                                                            <core:Item key="{awardLookup>key}" text="{awardLookup>displayText}" />
+                                                        </Select>
+                                                    </VBox>
+
+                                                    <Label text="Other Agreement" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${awardEdit>/otherAgreement} || 'Not maintained' }" />
+                                                        <Input visible="{bidUi>/editMode}" value="{awardEdit>/otherAgreement}" maxLength="255" liveChange=".onAwardFieldChanged" />
+                                                    </VBox>
+
+                                                    <Label text="How Filled" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${awardEdit>/howFilledDescription} || ${awardEdit>/howFilled} || 'Not maintained' }" />
+                                                        <Select
+                                                            visible="{bidUi>/editMode}"
+                                                            selectedKey="{awardEdit>/howFilled}"
+                                                            forceSelection="false"
+                                                            width="100%"
+                                                            change=".onHowFilledChange"
+                                                            items="{awardLookup>/filteredHowFilled}">
+                                                            <core:Item key="{awardLookup>key}" text="{awardLookup>displayText}" />
+                                                        </Select>
+                                                    </VBox>
+
+                                                    <Label text="Event" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${awardEdit>/event} || 'Not maintained' }" />
+                                                        <Select
+                                                            visible="{bidUi>/editMode}"
+                                                            selectedKey="{awardEdit>/event}"
+                                                            forceSelection="false"
+                                                            width="100%"
+                                                            change=".onAwardEventChange"
+                                                            items="{awardLookup>/events}">
+                                                            <core:Item key="{awardLookup>code}" text="{awardLookup>displayText}" />
+                                                        </Select>
+                                                    </VBox>
+
+                                                    <Label text="Event Reason" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${awardEdit>/eventReason} || 'Not maintained' }" />
+                                                        <Select
+                                                            visible="{bidUi>/editMode}"
+                                                            selectedKey="{awardEdit>/eventReason}"
+                                                            enabled="{= !!${awardEdit>/event} }"
+                                                            forceSelection="false"
+                                                            width="100%"
+                                                            change=".onAwardEventReasonChange"
+                                                            items="{awardLookup>/filteredEventReasons}">
+                                                            <core:Item key="{awardLookup>code}" text="{awardLookup>displayText}" />
+                                                        </Select>
+                                                    </VBox>
+
+                                                    <Label text="Pay Scale Level" />
+                                                    <Text text="{= ${awardEdit>/payScaleLevel} || 'Derived from EC Position data' }" />
+
+                                                    <Label text="Pay Rate" />
+                                                    <Text text="{= ${awardEdit>/payRate} !== null &amp;&amp; ${awardEdit>/payRate} !== undefined ? ${awardEdit>/payRate} : 'Derived from EC Position data' }" />
+
+                                                    <Label text="Headquarters" required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 }" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${bidExtra>/awardOffer/headquarterDescription} || ${awardEdit>/headquarterCode} || 'Not maintained' }" />
+                                                        <Select
+                                                            visible="{bidUi>/editMode}"
+                                                            selectedKey="{awardEdit>/headquarterCode}"
+                                                            forceSelection="false"
+                                                            width="100%"
+                                                            change=".onAwardFieldChanged"
+                                                            items="{awardLookup>/headquarters}">
+                                                            <core:Item key="{awardLookup>code}" text="{awardLookup>displayText}" />
+                                                        </Select>
+                                                    </VBox>
+
+                                                    <Label text="Offer Email" />
+                                                    <Text text="{= ${bidExtra>/bidder/workEmail} || 'Work email not available' }" />
+                                                </f:content>
+                                            </f:SimpleForm>
+
+                                            <f:SimpleForm
+                                                id="idAwardOfferFormRight"
+                                                editable="true"
+                                                layout="ResponsiveGridLayout"
+                                                labelSpanXL="3"
+                                                labelSpanL="3"
+                                                labelSpanM="4"
+                                                labelSpanS="12"
+                                                columnsXL="2"
+                                                columnsL="2"
+                                                columnsM="1"
+                                                class="sapUiSmallMarginTop">
+                                                <f:content>
+                                                    <core:Title text="Requisition and Position" />
+                                                    <Label
+                                                        text="Requisition"
+                                                        required="{= ${bidUi>/editMode} &amp;&amp; ${bidAction>/selectedActionType} === 40 &amp;&amp; !${awardAllocation>/currentAllocation} }" />
+                                                    <VBox width="100%">
+                                                        <Text
+                                                            visible="{= !${awardAllocation>/editable} }"
+                                                            text="{= ${awardEdit>/requisitionDisplay} || 'Not selected' }" />
+                                                        <Select
+                                                            id="idAwardRequisitionSelect"
+                                                            visible="{awardAllocation>/editable}"
+                                                            enabled="{= ${awardAllocation>/editable} &amp;&amp; !${awardAllocation>/autoSelected} }"
+                                                            forceSelection="false"
+                                                            width="100%"
+                                                            selectedKey="{awardAllocation>/selectedRequisitionKey}"
+                                                            change=".onAwardRequisitionChange"
+                                                            items="{path: 'awardAllocation>/options', templateShareable: false}">
+                                                            <core:Item key="{awardAllocation>requisitionKey}" text="{awardAllocation>displayText}" />
+                                                        </Select>
+                                                    </VBox>
+                                                    <Label text="Position" />
+                                                    <Text text="{= ${awardEdit>/positionId} ? ${awardEdit>/positionId} + (${awardEdit>/positionTitle} ? ' — ' + ${awardEdit>/positionTitle} : '') : 'Derived from the selected Requisition' }" />
+                                                    <Label text="Position Status" />
+                                                    <Text text="{= ${awardEdit>/positionStatus} || 'Derived from the selected Requisition' }" />
+                                                    <Label text="Awarded At" />
+                                                    <VBox>
+                                                        <Text visible="{= !!${awardEdit>/allocatedAt} }" text="{path: 'awardEdit>/allocatedAt', formatter: '.formatDateTimeWithTimezone'}" />
+                                                        <Text visible="{= !${awardEdit>/allocatedAt} }" text="On Award submission" />
+                                                    </VBox>
+                                                    <Label text="Awarded By" />
+                                                    <Text text="{= ${awardEdit>/allocatedBy} || 'Current user on submission' }" />
+
+                                                    <core:Title text="Audit" />
+                                                    <Label text="Award ID" />
+                                                    <Text text="{= ${awardEdit>/awardId} || 'Created on submission' }" />
+                                                    <Label text="Changed At" />
+                                                    <Text text="{path: 'awardEdit>/changedAt', formatter: '.formatDateTimeWithTimezone'}" />
+                                                    <Label text="Changed By" />
+                                                    <Text text="{awardEdit>/changedBy}" />
+                                                    <Label text="Notes" />
+                                                    <VBox width="100%">
+                                                        <Text visible="{= !${bidUi>/editMode} }" text="{= ${awardEdit>/notes} || 'No notes recorded' }" />
+                                                        <TextArea
+                                                            visible="{bidUi>/editMode}"
+                                                            value="{awardEdit>/notes}"
+                                                            rows="3"
+                                                            maxLength="200"
+                                                            width="100%"
+                                                            liveChange=".onAwardFieldChanged" />
+                                                    </VBox>
+                                                </f:content>
+                                            </f:SimpleForm>
+                                        </VBox>
+                                    </VBox>
+                                </uxap:blocks>
+                            </uxap:ObjectPageSubSection>
+                        </uxap:subSections>
+                    </uxap:ObjectPageSection>
+                </uxap:sections>
+            </uxap:ObjectPageLayout>
+        </content>
+
+        <footer>
+            <OverflowToolbar id="idPageFooterToolbar">
+                <ToolbarSpacer />
+                <Button
+                    id="idCancelBidEditButton"
+                    text="Cancel Edit"
+                    press=".onCancelEdit" />
+                <Button
+                    id="idSaveAwardOfferButton"
+                    text="Save Award Offer"
+                    visible="{= ${bidUi>/editMode} &amp;&amp; ${awardEdit>/exists} }"
+                    press=".onSaveAwardOffer" />
+                <Button
+                    id="idSubmitActionButton"
+                    text="Submit Action"
+                    type="Emphasized"
+                    press=".onSubmitAction" />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

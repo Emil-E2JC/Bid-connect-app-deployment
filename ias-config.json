@@ -1,0 +1,30 @@
+{
+  "display-name": "htr-e0006-bidconnect",
+  "authorization": {
+    "enabled": true
+  },
+  "provided-apis": [
+    {
+      "name": "bidconnect-api",
+      "description": "BidConnect application API (app router / Work Zone)"
+    },
+    {
+      "name": "bidconnect-integration-api",
+      "description": "CPI integration — push Employee and Position master data"
+    },
+    {
+      "name": "bidconnect-workflow-api",
+      "description": "SBPA workflow — approve or reject Requisitions"
+    },
+    {
+      "name": "bidconnect-priority-api",
+      "description": "Scheduler — trigger bid-priority processing"
+    }
+  ],
+  "consumed-apis": [
+    {
+      "name": "bidconnect-db-api",
+      "description": "Internal dependency — BidConnect Data Service DB layer"
+    }
+  ]
+}

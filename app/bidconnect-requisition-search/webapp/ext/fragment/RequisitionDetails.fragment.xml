@@ -1,0 +1,186 @@
+<core:FragmentDefinition
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    core:require="{ Handler: 'htr/e0006/bidconnect/requisitionsearch/ext/controller/SearchRequisitionActions' }">
+
+    <l:Grid
+        id="SearchRequisitionFormGrid"
+        width="100%"
+        defaultSpan="XL4 L4 M6 S12"
+        hSpacing="1"
+        vSpacing="0"
+        class="sapUiSmallMarginBegin sapUiSmallMarginTop sapUiSmallMarginBottom">
+
+        <VBox id="SearchVacancyReasonField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="{i18n>labelReasonForVacancy}"
+                labelFor="SearchComboReasonForVacancy"
+                design="Bold"
+                required="true" />
+            <ComboBox
+                id="SearchComboReasonForVacancy"
+                width="100%"
+                enabled="{requisitionPageState>/draftEditMode}"
+                selectedKey="{path: 'reasonForVacancy_code', mode: 'OneWay'}"
+                items="{path: '/VacancyReasons', sorter: {path: 'description'}}">
+                <core:Item key="{code}" text="{description}" />
+            </ComboBox>
+        </VBox>
+
+        <VBox id="SearchAdditionalLocationsField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="{i18n>labelAdditionalHeadquarters}"
+                labelFor="SearchMultiComboLocations"
+                design="Bold" />
+            <MultiComboBox
+                id="SearchMultiComboLocations"
+                width="100%"
+                enabled="{requisitionPageState>/draftEditMode}"
+                placeholder="{i18n>placeholderAdditionalLocations}"
+                selectionChange="Handler.onAdditionalLocationSelectionChange"
+                items="{path: '/Headquarters', sorter: {path: 'name'}}">
+                <core:Item key="{code}" text="{= ${code} + ' - ' + ${name} }" />
+            </MultiComboBox>
+        </VBox>
+
+        <VBox id="SearchBidCodeField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="{i18n>labelBidCode}"
+                labelFor="SearchInputBidCode"
+                design="Bold" />
+            <ComboBox
+                id="SearchInputBidCode"
+                width="100%"
+                enabled="{requisitionPageState>/bidCodeEditable}"
+                selectedKey="{path: 'bidCode', mode: 'OneWay'}"
+                busy="{bidCodeEligibility&gt;/loading}"
+                showSecondaryValues="true"
+                filterSecondaryValues="true"
+                items="{path: 'bidCodeEligibility&gt;/items'}">
+                <core:ListItem
+                    key="{bidCodeEligibility&gt;bidCode}"
+                    text="{bidCodeEligibility&gt;displayText}"
+                    additionalText="{bidCodeEligibility&gt;secondaryText}" />
+            </ComboBox>
+            <Text
+                text="{bidCodeEligibility&gt;/message}"
+                wrapping="true"
+                visible="{= ${bidCodeEligibility&gt;/message} !== '' }"
+                class="sapUiTinyMarginTop" />
+        </VBox>
+
+        <VBox id="SearchWorkScheduleField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="{i18n>labelWorkSchedule}"
+                labelFor="SearchInputWorkSchedule"
+                design="Bold" />
+            <Input
+                id="SearchInputWorkSchedule"
+                width="100%"
+                maxLength="200"
+                editable="{requisitionPageState>/draftEditMode}"
+                value="{path: 'workSchedule', mode: 'OneWay'}" />
+        </VBox>
+
+        <VBox id="SearchStaffingConsultantField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="{i18n>labelStaffingConsultant}"
+                labelFor="SearchInputStaffingConsultant"
+                design="Bold" />
+            <Input
+                id="SearchInputStaffingConsultant"
+                width="100%"
+                editable="{requisitionPageState>/draftEditMode}"
+                value="{path: 'staffingConsultant_employeeId', mode: 'OneWay'}" />
+        </VBox>
+
+        <VBox id="SearchRequisitionNotesField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="{i18n>labelRequisitionNotes}"
+                labelFor="SearchInputRequisitionNotes"
+                design="Bold" />
+            <Input
+                id="SearchInputRequisitionNotes"
+                width="100%"
+                maxLength="500"
+                editable="{requisitionPageState>/draftEditMode}"
+                value="{path: 'reason', mode: 'OneWay'}" />
+        </VBox>
+
+        <VBox id="RequisitionStatusField" width="100%" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelRequisitionStatus}" design="Bold" />
+            <Text
+                text="{= ${requisitionStatusDescription} || ${status} || '' }"
+                wrapping="true" />
+        </VBox>
+
+        <VBox id="RequisitionStatusReasonField" width="100%" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelRequisitionStatusReason}" design="Bold" />
+            <Text
+                text="{= ${requisitionStatusReasonDescription} || '' }"
+                wrapping="true" />
+        </VBox>
+
+        <VBox id="AwardDispositionField" width="100%" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelAwardDisposition}" design="Bold" />
+            <Text
+                text="{= ${awardDispositionDescription} || '' }"
+                wrapping="true" />
+        </VBox>
+
+        <VBox id="ContractSectionField" width="100%" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelContractSection}" design="Bold" />
+            <Select
+                id="SearchContractSection"
+                width="100%"
+                visible="{requisitionPageState>/awardDetailsEditable}"
+                enabled="{requisitionPageState>/awardDetailsEditable}"
+                selectedKey="{requisitionAwardMaintenance>/contractSection}"
+                forceSelection="false"
+                change="Handler.onRequisitionContractSectionChange"
+                items="{path: 'requisitionAwardMaintenance>/filteredContractSections'}">
+                <core:Item key="{requisitionAwardMaintenance>key}" text="{requisitionAwardMaintenance>displayText}" />
+            </Select>
+            <Text
+                visible="{= !${requisitionPageState>/awardDetailsEditable} }"
+                text="{= ${contractSection} || '' }"
+                wrapping="true" />
+        </VBox>
+
+        <VBox id="HowFilledField" width="100%" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelHowFilled}" design="Bold" />
+            <Select
+                id="SearchHowFilled"
+                width="100%"
+                visible="{requisitionPageState>/awardDetailsEditable}"
+                enabled="{requisitionPageState>/awardDetailsEditable}"
+                selectedKey="{requisitionAwardMaintenance>/howFilled}"
+                forceSelection="false"
+                change="Handler.onRequisitionHowFilledChange"
+                items="{path: 'requisitionAwardMaintenance>/filteredHowFilled'}">
+                <core:Item key="{requisitionAwardMaintenance>key}" text="{requisitionAwardMaintenance>displayText}" />
+            </Select>
+            <Text
+                visible="{= !${requisitionPageState>/awardDetailsEditable} }"
+                text="{= ${howFilledDescription} || ${howFilled} || '' }"
+                wrapping="true" />
+        </VBox>
+
+        <VBox id="OtherAgreementField" width="100%" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelOtherAgreement}" design="Bold" />
+            <Input
+                id="SearchOtherAgreement"
+                width="100%"
+                visible="{requisitionPageState>/awardDetailsEditable}"
+                enabled="{requisitionPageState>/awardDetailsEditable}"
+                maxLength="255"
+                value="{requisitionAwardMaintenance>/otherAgreement}" />
+            <Text
+                visible="{= !${requisitionPageState>/awardDetailsEditable} }"
+                text="{= ${otherAgreement} || '' }"
+                wrapping="true" />
+        </VBox>
+
+    </l:Grid>
+</core:FragmentDefinition>

@@ -1,0 +1,47 @@
+{
+  "name": "htr_e0006_bidconnect_app",
+  "version": "1.0.0",
+  "dependencies": {
+    "@sap-cloud-sdk/http-client": "^4.8.0",
+    "@sap-cloud-sdk/resilience": "^4.8.0",
+    "@sap/cds": "^9",
+    "@sap/xssec": "^4",
+    "nodemailer": "^9.0.4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2.4",
+    "@sap/cds-dk": "^9",
+    "cds-plugin-ui5": "^0.17.0",
+    "mbt": "^1.2.49",
+    "rimraf": "^5.0.5"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "dev1": "CDS_REQUIRES_HTR_E0006_BIDCONNECT_SERVICE_BIDCONNECTDATASERVICE_MOCK=false cds watch --open htr.e0006.bidconnect.candidate/webapp/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "undeploy": "cf undeploy htr_e0006_bidconnect_app --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/htr_e0006_bidconnect_app_1.0.0.mtar --retries 1",
+    "dev": "CDS_REQUIRES_HTR_E0006_BIDCONNECT_SERVICE_BIDCONNECTDATASERVICE_MOCK=false cds watch",
+    "watch-bidconnect-position-summary": "cds watch --open htr.e0006.bidconnect.positionsummary/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-bidconnect-requisition-search": "cds watch --open htr.e0006.bidconnect.requisitionsearch/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-bidconnect-admin": "cds watch --open htr.e0006.bidconnect.admin/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-bidconnect-report": "cds watch --open htr.e0006.bidconnect.report/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "zip": "find . \\( -name node_modules -o -name dist -o -name gen -o -name .cds_gen -o -name .git -o -name mta_archives \\) -prune -o -type f  ! -name 'package-lock.json' -print | zip htr_e0006_bidconenct-app-$(date +%Y%m%d-%H%M%S).zip -@"
+  },
+  "private": true,
+  "cds": {
+    "server": {
+      "port": 5005
+    }
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/bidconnect-union-bids",
+    "app/bidconnect-position-summary",
+    "app/bidconnect-requisition-search",
+    "app/bidconnect-admin",
+    "app/bidconnect-report"
+  ]
+}

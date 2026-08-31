@@ -1,0 +1,341 @@
+{
+  "_version": "1.86.0",
+  "sap.app": {
+    "id": "htr.e0006.bidconnect.candidate",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:fpm",
+      "version": "1.28.0",
+      "toolsId": "4b841227-0ada-4ed9-b35d-053f9d69f0fe"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/candidate/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      },
+      "workflowService": {
+        "uri": "/api/workflow/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "BidConnectCandidate-worklist": {
+          "semanticObject": "BidConnectCandidate",
+          "action": "worklist",
+          "title": "{{BidConnectCandidate-worklist.flpTitle}}",
+          "subTitle": "{{BidConnectCandidate-worklist.flpSubtitle}}",
+          "icon": "sap-icon://work-history",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://activity-assigned-to-goal",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.150.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.core": {},
+        "sap.fe.macros": {},
+        "sap.fe.templates": {},
+        "sap.f": {},
+        "sap.ui.richtexteditor": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "htr.e0006.bidconnect.candidate.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties"
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "flexibleColumnLayout": {
+          "defaultTwoColumnLayoutType": "TwoColumnsMidExpanded",
+          "defaultThreeColumnLayoutType": "ThreeColumnsMidExpanded"
+        },
+        "routerClass": "sap.f.routing.Router"
+      },
+      "routes": [
+        {
+          "name": "OfferResponse",
+          "pattern": "offer-response:?query:",
+          "target": [
+            "OfferResponseTarget"
+          ]
+        },
+        {
+          "name": "PostingsMain",
+          "pattern": ":?query:",
+          "target": [
+            "PostingsMain"
+          ]
+        },
+        {
+          "name": "PostingsObjectPage",
+          "pattern": "Postings({PostingsKey}):?query:",
+          "target": [
+            "PostingsMain",
+            "PostingsObjectPage"
+          ]
+        },
+        {
+          "name": "BidsObjectPage",
+          "pattern": "Bids({BidsKey}):?query:",
+          "target": [
+            "PostingsMain",
+            "BidsObjectPage"
+          ]
+        }
+      ],
+      "targets": {
+        "OfferResponseTarget": {
+          "type": "View",
+          "id": "OfferResponse",
+          "name": "htr.e0006.bidconnect.candidate.ext.view.OfferResponse",
+          "controlAggregation": "beginColumnPages"
+        },
+        "BidsObjectPage": {
+          "type": "Component",
+          "id": "BidsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "controlAggregation": "midColumnPages",
+          "contextPattern": "/Bids({BidsKey})",
+          "options": {
+            "settings": {
+              "contextPath": "/Bids",
+              "capabilities": {
+                "deleteRestrictions": {
+                  "Deletable": false
+                },
+                "updateRestrictions": {
+                  "Updatable": false
+                }
+              },
+              "content": {
+                "footer": {
+                  "actions": {
+                    "withdrawBidAction": {
+                      "press": "htr.e0006.bidconnect.candidate.ext.controller.SubmitBidPageAction.onPressWithdrawBid",
+                      "visible": true,
+                      "enabled": true,
+                      "text": "Withdraw Bid",
+                      "type": "Emphasized"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PostingsMain": {
+          "type": "Component",
+          "id": "PostingsMain",
+          "name": "sap.fe.core.fpm",
+          "options": {
+            "settings": {
+              "navigation": {
+                "Postings": {
+                  "detail": {
+                    "route": "PostingsObjectPage"
+                  }
+                }
+              },
+              "contextPath": "/Postings",
+              "viewName": "htr.e0006.bidconnect.candidate.ext.view.Main"
+            }
+          },
+          "controlAggregation": "beginColumnPages",
+          "contextPattern": ""
+        },
+        "PostingsObjectPage": {
+          "type": "Component",
+          "id": "PostingsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "navigation": {},
+              "contextPath": "/Postings",
+              "content": {
+                "footer": {
+                  "actions": {
+                    "interestPrompt": {
+                      "visible": "{= %{candidateUi>/bidStateLoaded} && !%{candidateUi>/bidEditMode} && !%{candidateUi>/hasExistingBid} }",
+                      "enabled": false,
+                      "text": "Interested in this Posting?",
+                      "type": "Transparent"
+                    },
+                    "interestedYes": {
+                      "press": "htr.e0006.bidconnect.candidate.ext.controller.SubmitBidPageAction.onPressInterestedYes",
+                      "visible": "{= %{candidateUi>/bidStateLoaded} && !%{candidateUi>/bidEditMode} && !%{candidateUi>/hasExistingBid} }",
+                      "enabled": true,
+                      "text": "Yes",
+                      "type": "Emphasized"
+                    },
+                    "interestedNo": {
+                      "press": "htr.e0006.bidconnect.candidate.ext.controller.SubmitBidPageAction.onPressInterestedNo",
+                      "visible": "{= %{candidateUi>/bidStateLoaded} && !%{candidateUi>/bidEditMode} && !%{candidateUi>/hasExistingBid} }",
+                      "enabled": true,
+                      "text": "No"
+                    },
+                    "alreadyAppliedPrompt": {
+                      "visible": "{= %{candidateUi>/bidStateLoaded} && !%{candidateUi>/bidEditMode} && %{candidateUi>/hasExistingBid} }",
+                      "enabled": false,
+                      "text": "You have already applied for this Posting",
+                      "type": "Transparent"
+                    },
+                    "withdrawCurrentBid": {
+                      "press": "htr.e0006.bidconnect.candidate.ext.controller.SubmitBidPageAction.onPressWithdrawCurrentBid",
+                      "visible": "{= %{candidateUi>/bidStateLoaded} && !%{candidateUi>/bidEditMode} && %{candidateUi>/hasExistingBid} && %{candidateUi>/currentUserBidId} !== '' && %{candidateUi>/currentUserBidDisposition} !== 'Withdrawn' }",
+                      "enabled": true,
+                      "text": "Withdraw Bid",
+                      "type": "Emphasized"
+                    },
+                    "submitBid": {
+                      "press": "htr.e0006.bidconnect.candidate.ext.controller.SubmitBidPageAction.onPressSubmitBid",
+                      "visible": "{candidateUi>/bidEditMode}",
+                      "enabled": true,
+                      "text": "Submit Bid",
+                      "type": "Emphasized"
+                    },
+                    "Back": {
+                      "press": "htr.e0006.bidconnect.candidate.ext.controller.SubmitBidPageAction.onPressBack",
+                      "visible": "{candidateUi>/bidEditMode}",
+                      "enabled": true,
+                      "text": "Back"
+                    }
+                  }
+                },
+                "body": {
+                  "sections": {
+                    "BidInstructionsFacetSection": {
+                      "template": "htr.e0006.bidconnect.candidate.ext.fragment.BidInstructionsFacetSection",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "PostingInformationFacet"
+                      },
+                      "title": "Instructions"
+                    },
+                    "ResumeUploadFacetSection": {
+                      "template": "htr.e0006.bidconnect.candidate.ext.fragment.ResumeUploadFacetSection",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "BidInstructionsFacetSection"
+                      },
+                      "title": "Resume"
+                    }
+                  }
+                }
+              },
+              "capabilities": {
+                "deleteRestrictions": {
+                  "Deletable": false
+                },
+                "updateRestrictions": {
+                  "Updatable": false
+                }
+              }
+            }
+          },
+          "controlAggregation": "midColumnPages",
+          "contextPattern": "/Postings({PostingsKey})"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "sap.fe.templates.RootContainer.view.Fcl",
+      "type": "XML",
+      "async": true,
+      "id": "appRootView"
+    },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.fe.templates.ObjectPage.ObjectPageController": {
+            "controllerName": "htr.e0006.bidconnect.candidate.ext.controller.BidObjectPage"
+          }
+        }
+      }
+    }
+  },
+  "sap.fe": {
+    "app": {
+      "enableLazyLoading": true,
+      "share": {
+        "showSendEmail": false,
+        "showShareInWorkzone": false,
+        "showSaveAsTile": false,
+        "showCollaborationManager": false,
+        "teams": {
+          "showMsTeamsOptions": false
+        }
+      }
+    }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "htre0006bidconnect"
+  }
+}

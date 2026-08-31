@@ -1,0 +1,76 @@
+<mvc:View
+    xmlns:table="sap.fe.macros.table"
+    core:require="{ ActionsHandler: 'htr/e0006/bidconnect/positionsummary/ext/view/PositionActions' }"
+    xmlns:core="sap.ui.core"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:macros="sap.fe.macros"
+    controllerName="htr.e0006.bidconnect.positionsummary.ext.view.Main">
+    <Page id="Page" title="{i18n>pageTitle}">
+        <content>
+            <VBox id="PositionSummaryContainer" class="sapUiSmallMarginTop">
+                <HBox
+                    id="PositionSearchVariantBar"
+                    width="100%"
+                    justifyContent="End"
+                    class="sapUiTinyMarginBottom">
+                    <macros:VariantManagement
+                        id="PositionSearchVariants"
+                        for="FilterBarPosition,idTablePositionSummaryUI004"
+                        showSetAsDefault="true"
+                        headerLevel="H2" />
+                </HBox>
+
+                <macros:FilterBar
+                    id="FilterBarPosition"
+                    contextPath="/EligiblePositions"
+                    metaPath="@com.sap.vocabularies.UI.v1.SelectionFields#filterBarMacro" />
+
+                <macros:Table
+                    id="idTablePositionSummaryUI004"
+                    contextPath="/EligiblePositions"
+                    metaPath="@com.sap.vocabularies.UI.v1.LineItem"
+                    filterBar="FilterBarPosition"
+                    header="{= ${positionSelection&gt;/massMode} ? ${i18n&gt;tableHeaderMassRequisitions} : ${i18n&gt;tableHeaderPositions} }"
+                    type="ResponsiveTable"
+                    selectionMode="Multi"
+                    initialLoad="true"
+                    enableAutoColumnWidth="true"
+                    popinLayout="GridSmall"
+                    personalization="Sort,Column,Filter,Group"
+                    ignoredFields="requisitionKey,requisitionUrl,hasRequisition,targetFillDate,reasonForVacancy,postingDescription,desiredQualifications,flexibleLocationsCsv,jobCode,jobCode_code,headquarter,headquarter_code,headquarterCode,union,union_code,unionCode,location,location_code,locationCode,manager,manager_employeeId,incumbent,incumbent_employeeId"
+                    disableCopyToClipboard="true"
+                    rowPress="ActionsHandler.onPressPositionRow">
+                    <macros:actions>
+                        <table:Action
+                            id="create-requisition"
+                            key="create-requisition"
+                            text="{= ${positionSelection&gt;/massMode} ? ${i18n&gt;actionCreateRequisitions} : ${i18n&gt;actionCreateRequisition} }"
+                            press="ActionsHandler.onPressCreateRequisition"
+                            requiresSelection="true" />
+                        <table:Action
+                            id="mass-requisitions"
+                            key="mass-requisitions"
+                            text="{i18n>actionMassRequisitions}"
+                            press="ActionsHandler.onEnterMassRequisitionMode"
+                            visible="{= !${positionSelection&gt;/massMode} }"
+                            requiresSelection="false" />
+                        <table:Action
+                            id="cancel-mass-requisitions"
+                            key="cancel-mass-requisitions"
+                            text="{i18n>actionCancelMassSelection}"
+                            press="ActionsHandler.onExitMassRequisitionMode"
+                            visible="{positionSelection&gt;/massMode}"
+                            requiresSelection="false" />
+                        <table:Action
+                            id="refresh-positions"
+                            key="refresh-positions"
+                            text="{i18n>actionRefresh}"
+                            press="ActionsHandler.onRefreshPositions"
+                            requiresSelection="false" />
+                    </macros:actions>
+                </macros:Table>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

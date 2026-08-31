@@ -1,0 +1,428 @@
+.adminSectionPadding { padding: 0.75rem 1rem 1rem 1rem; }
+.adminHelpText { color: var(--sapContent_LabelColor); max-width: 72rem; }
+.adminToolbarTitle { margin-right: 1rem; }
+.adminRunForm { padding: 0.75rem 0; }
+.adminTable { margin-top: 0.5rem; }
+.adminRuleSetForm { background: var(--sapGroup_ContentBackground); border-radius: 0.5rem; padding: 0.25rem 0.5rem; }
+
+
+/* UI-040: text tabs and touch-friendly priority-rule maintenance */
+.adminTextTabs .sapMITBFilterIcon,
+.adminTextTabs .sapMITBFilterIconContainer { display: none !important; }
+.adminTextTabs .sapMITBText { max-width: none; }
+.adminTextTabs .sapMITBHead { padding-inline: 1rem; }
+.adminRuleDragHandle {
+  cursor: grab;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  color: var(--sapContent_IconColor);
+  touch-action: none;
+}
+.adminRuleDragHandle:active { cursor: grabbing; }
+.adminRuleDragHandle:hover { background: var(--sapList_Hover_Background); }
+.adminCheckCell { gap: 0.25rem; min-height: 2.75rem; }
+.adminCheckToggle { flex: 0 0 auto; }
+.adminCheckCell .sapMInputBase { min-width: 6rem; }
+
+/* UI-041: page-scrolling rules grid, compact settings, and reliable row drag affordance */
+.adminRuleSetPanel { margin-bottom: 0.25rem; }
+.adminRuleSetPanel .sapMPanelContent { padding: 0.25rem 0.5rem 0.5rem 0.5rem; }
+.adminRulesHorizontalScroll {
+  width: 100%;
+  border: 1px solid var(--sapList_BorderColor);
+  border-radius: 0.5rem;
+  background: var(--sapList_Background);
+}
+.adminRulesHorizontalScroll .sapMScrollContScroll { min-width: max-content; }
+.adminRulesTable { margin-top: 0; }
+.adminRulesTable .sapMListTblRow { min-height: 3.25rem; }
+.adminRulesTable .sapMListTblCell { vertical-align: middle; }
+.adminRuleRow.sapMLIB { cursor: default; }
+.adminRuleDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* UI-044: leading rule metadata headers and refined active-check presentation */
+.adminRulesTable .adminRuleLeadColumn {
+  background-color: var(--sapList_AlternatingBackground, #f4f5f6);
+  border-bottom-color: var(--sapList_BorderColor);
+}
+.adminRulesTable .adminRuleLeadColumn .sapMText {
+  color: var(--sapList_HeaderTextColor, var(--sapTextColor));
+  font-weight: 600;
+}
+.adminCheckCell {
+  min-width: 0;
+  overflow: hidden;
+}
+.adminCheckCell > .sapMFlexItem {
+  min-width: 0;
+}
+.adminCheckCell > .sapMFlexItem:last-child {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+.adminCheckCell .sapMInputBase {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.adminRulesTable .adminCheckCell[data-activecheck="true"] {
+  background-color: var(--sapInformationBackground, var(--sapList_SelectionBackgroundColor, #eaf3fc));
+  border: 1px solid var(--sapInformationBorderColor, var(--sapList_SelectionBorderColor, #89b9e8));
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.25rem;
+  box-sizing: border-box;
+}
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMInputBaseContentWrapper {
+  background-color: var(--sapField_Background, #ffffff) !important;
+  border: 0 none !important;
+  border-bottom: 0 none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMInputBaseContentWrapper::before,
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMInputBaseContentWrapper::after {
+  display: none !important;
+  border: 0 none !important;
+}
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMInputBaseInner {
+  background-color: transparent !important;
+  color: var(--sapField_TextColor, var(--sapTextColor)) !important;
+  text-overflow: ellipsis;
+}
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMInputBaseReadonlyWrapper,
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMInputBaseDisabledWrapper {
+  background-color: var(--sapField_Background, #ffffff) !important;
+  opacity: 1;
+}
+.adminRulesTable[data-editmode="true"] .adminCheckCell[data-activecheck="true"]:focus-within {
+  box-shadow: 0 0 0 0.125rem var(--sapContent_FocusColor, #0070f2);
+}
+
+
+/* UI-050: keep large reference tables page-scrollable vertically while
+   exposing an explicit horizontal workspace for their full column sets. */
+.adminConfigHorizontalScroll {
+  width: 100%;
+  padding-bottom: 0.25rem;
+}
+.adminConfigHorizontalScroll .sapMScrollContScroll {
+  min-width: 100%;
+}
+.adminConfigWideTable {
+  max-width: none !important;
+}
+
+/* UI-052: center checkbox-only checks and support explicit comparison operators. */
+.adminBooleanCheckCell {
+  justify-content: center !important;
+}
+.adminBooleanCheckCell > .sapMFlexItem,
+.adminBooleanCheckCell > .sapMFlexItem:last-child {
+  flex: 0 0 auto !important;
+  min-width: auto;
+}
+.adminOperatorCheckCell {
+  gap: 0.25rem;
+}
+.adminOperatorCheckCell .adminCheckOperator {
+  flex: 0 0 7.5rem;
+  min-width: 7.5rem;
+}
+.adminOperatorCheckCell > .sapMFlexItem:last-child {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+.adminRulesTable .adminCheckCell[data-activecheck="true"] .sapMSlt {
+  background-color: var(--sapField_Background, #ffffff) !important;
+  border-color: var(--sapField_BorderColor, transparent) !important;
+  box-shadow: none !important;
+}
+
+
+/* UI-053: stack comparison operator above its value to reduce horizontal width. */
+.adminOperatorCheckCell {
+  gap: 0.375rem;
+  align-items: center;
+}
+.adminOperatorCheckCell .adminOperatorValueStack {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.125rem;
+}
+.adminOperatorCheckCell .adminCheckOperator {
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 0 0 auto;
+}
+.adminOperatorCheckCell .adminOperatorValueStack .sapMInputBase {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.adminRulesTable .sapMListTblRow {
+  min-height: 4.5rem;
+}
+
+/* UI-056: compact stacked rule operators while retaining accessible touch targets. */
+.adminRulesTable .adminOperatorValueStack {
+  gap: 0.0625rem;
+}
+.adminRulesTable .adminCheckOperator.sapMSlt {
+  height: 1.75rem;
+  min-height: 1.75rem;
+}
+.adminRulesTable .adminCheckOperator .sapMSltLabel {
+  height: 1.75rem;
+  line-height: 1.75rem;
+  font-size: 0.75rem;
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 1.75rem;
+}
+.adminRulesTable .adminCheckOperator .sapMSltArrow {
+  width: 1.75rem;
+  height: 1.75rem;
+  line-height: 1.75rem;
+  font-size: 0.75rem;
+}
+.adminRulesTable .sapMListTblRow {
+  min-height: 4.125rem;
+}
+
+
+/* UI-066: allow the administration workspace to use the full shell width. */
+.adminFullWidthPage,
+.adminFullWidthPage .sapMPage,
+.adminFullWidthPage .sapMPageScroll,
+.adminFullWidthContent {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+
+/* UI-067: SAP Fiori semantic emphasis for effective versus non-effective rules. */
+.adminRuleLegend {
+  gap: 0.75rem;
+}
+
+/* Effective rules retain the normal list surface and use the standard
+   sap.m semantic Information highlight stripe configured on the list item. */
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="effective"] > .sapMListTblCell {
+  background-color: var(--sapList_Background, var(--sapGroup_ContentBackground));
+}
+
+/* Rules that are inactive, future-dated, or expired remain fully available
+   for maintenance, but visually recede on a neutral theme-derived surface. */
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] > .sapMListTblCell {
+  background-color: var(--sapList_AlternatingBackground, var(--sapNeutralBackground, var(--sapList_Background)));
+}
+
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .sapMText,
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .sapMInputBaseInner,
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .sapMSltLabel {
+  color: var(--sapContent_LabelColor, var(--sapTextColor));
+  font-weight: 400;
+}
+
+
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .adminCheckCell[data-activecheck="true"] {
+  background-color: var(--sapList_AlternatingBackground, var(--sapNeutralBackground, var(--sapList_Background)));
+  border-color: var(--sapList_BorderColor);
+}
+
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .sapMInputBaseContentWrapper,
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .sapMSlt,
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .sapMCb {
+  opacity: 0.78;
+}
+
+/* Keep the row being edited clear and accessible even when it is not yet
+   effective. Standard UI5 focus treatment remains authoritative. */
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"]:focus-within > .sapMListTblCell {
+  background-color: var(--sapList_SelectionBackgroundColor, var(--sapList_Hover_Background));
+}
+
+/* UI-069: Fiori-aligned choice checks use the full column width only while active. */
+.adminRuleChoiceRow {
+  gap: 0.375rem;
+  width: 100%;
+}
+.adminRuleChoiceRow > .sapMFlexItem:last-child {
+  flex: 1 1 0 !important;
+  min-width: 0;
+}
+.adminRuleChoiceSelect.sapMSlt {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.adminRuleChoiceSelect .sapMSltLabel {
+  font-size: 0.75rem;
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 1.75rem;
+}
+
+/* UI-071: choice checks use native Fiori disabled visuals in read-only mode.
+   Dropdowns are rendered only in Edit mode; read-only values are plain text. */
+.adminRuleChoiceCell {
+  gap: 0.125rem;
+}
+.adminRuleChoiceDerivedRow {
+  min-height: 2rem;
+}
+.adminRuleChoiceReadonlyValue {
+  color: var(--sapContent_LabelColor, var(--sapTextColor));
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adminRuleChoiceDerivedRow .adminRuleChoiceReadonlyValue {
+  font-weight: 600;
+}
+.adminGeneratedCode {
+  color: var(--sapTextColor);
+  font-weight: 600;
+  padding-inline-start: 0.25rem;
+}
+
+
+/* UI-072: read-only Rules Studio uses semantic text rather than editable-looking
+   input/select controls. Active checks retain the Fiori information surface in
+   both display and Edit modes; ineffective rows still recede through the row
+   effectiveness treatment above. */
+.adminRuleReadonlyValue {
+  color: var(--sapTextColor);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adminRuleCheckReadonlyValue {
+  color: var(--sapTextColor);
+  font-weight: 600;
+}
+.adminPriorityReadonlyValue {
+  letter-spacing: 0.02em;
+}
+.adminRulesTable[data-editmode="false"] .adminCheckCell[data-activecheck="true"] {
+  min-height: 2.25rem;
+  padding-block: 0.1875rem;
+}
+.adminRulesTable[data-editmode="false"] .adminCheckCell[data-activecheck="true"] .sapMCbBgDis {
+  opacity: 1;
+}
+.adminRulesTable[data-editmode="false"] .adminCheckCell[data-activecheck="true"] .sapMCbMarkChecked::before {
+  color: var(--sapContent_IconColor);
+}
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"] .adminRuleReadonlyValue {
+  color: var(--sapContent_LabelColor, var(--sapTextColor));
+  font-weight: 400;
+}
+
+/* UI-073: compact, uniform Rules Studio grid.
+   Comparison operators sit above their values in display mode, matching the
+   existing Edit-mode stack. Choice checks render exactly one selected value. */
+.adminRulesTable .sapMListTblHeaderCell,
+.adminRulesTable .sapMListTblCell {
+  padding-inline: 0.5rem;
+  box-sizing: border-box;
+}
+
+.adminRuleConditionReadonlyStack {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.0625rem;
+  padding-block: 0.125rem;
+}
+
+.adminRuleOperatorReadonlyLabel {
+  color: var(--sapContent_LabelColor, var(--sapTextColor));
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adminRuleConditionReadonlyValue {
+  color: var(--sapTextColor);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adminRuleChoiceCell .adminRuleChoiceReadonlyValue {
+  width: 100%;
+  min-width: 0;
+  line-height: 1.25rem;
+}
+
+.adminRuleChoiceCell .adminRuleChoiceSelect {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* UI-074: an inactive check is always visually neutral. The activation flag
+   is the single source of truth for semantic information emphasis. */
+.adminRulesTable .adminCheckCell[data-activecheck="false"] {
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.25rem;
+  box-sizing: border-box;
+}
+
+/* Do not turn an entire ineffective row blue merely because one field has
+   keyboard focus. Focus remains on the actual UI5 control. */
+.adminRulesTable .adminRuleRow[data-ruleeffectiveness="ineffective"]:focus-within > .sapMListTblCell {
+  background-color: var(--sapList_AlternatingBackground, var(--sapNeutralBackground, var(--sapList_Background)));
+}
+
+/* Very faint theme-derived vertical separators improve column scanning while
+   retaining the clean Fiori table surface. */
+.adminRulesTable .sapMListTblHeaderCell:not(:last-child),
+.adminRulesTable .sapMListTblCell:not(:last-child) {
+  border-inline-end: 1px solid var(--sapList_BorderColor, #e5e5e5);
+}
+
+/* UI-100: effective dates and audit columns are supporting metadata, not rule logic. */
+.adminRulesTable .adminRuleAuditValue {
+  font-weight: 400;
+}
+
+/* UI-101: make the Email Variable Dictionary resolver selection easier to scan and maintain. */
+.emailVariableTable .emailResolverCell {
+  width: 100%;
+  min-width: 0;
+}
+.emailVariableTable .emailResolverCombo {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.emailVariableTable .emailResolverCombo .sapMInputBaseContentWrapper {
+  min-height: 2.25rem;
+  border-radius: var(--sapElement_BorderCornerRadius, 0.25rem);
+}
+.emailVariableTable .emailResolverCombo .sapMInputBaseInner {
+  text-overflow: ellipsis;
+}
+.emailVariableTable .emailResolverReadOnly {
+  display: block;
+  width: 100%;
+  color: var(--sapTextColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

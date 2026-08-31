@@ -1,0 +1,836 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:layout="sap.ui.layout.form" xmlns:unified="sap.ui.unified" xmlns:dnd="sap.ui.core.dnd" xmlns:rte="sap.ui.richtexteditor" controllerName="htr.e0006.bidconnect.admin.controller.Main">
+  <Page id="adminPage" class="adminFullWidthPage" title="{i18n>adminPageTitle}" showHeader="true" showFooter="{ui&gt;/editMode}" enableScrolling="true">
+    <customHeader>
+      <OverflowToolbar>
+        <Title text="{i18n>adminPageTitle}" level="H2"/>
+        <ToolbarSpacer/>
+        <Button id="editButton" text="{i18n>actionEdit}" icon="sap-icon://edit" type="Emphasized" visible="{= !${ui&gt;/editMode} &amp;&amp; ${ui&gt;/activeTabKey} !== 'runs' }" press=".onEdit"/>
+      </OverflowToolbar>
+    </customHeader>
+    <dependents>
+      <Dialog id="newBidCodeDialog" title="{i18n>dialogCreateBidCode}" contentWidth="48rem" stretchOnPhone="true" draggable="true" resizable="true">
+        <content>
+          <VBox class="sapUiResponsiveContentPadding">
+            <MessageStrip text="Bid Code ID and source ID are generated automatically when the record is created." type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <layout:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12" columnsXL="2" columnsL="2" columnsM="1">
+              <Label text="Bid Code ID"/><Text text="Generated automatically"/>
+              <Label text="Start Date"/><DatePicker value="{newBidCode>/StartDt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" required="true" width="100%"/>
+              <Label text="End Date"/><DatePicker value="{newBidCode>/EndDt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" required="true" width="100%"/>
+              <Label text="Short Description" required="true"/><Input value="{newBidCode>/ShortDesc}" maxLength="16" width="100%"/>
+              <Label text="Long Description"/><Input value="{newBidCode>/LongDesc}" maxLength="40" width="100%"/>
+              <Label text="Job ID"/><Input value="{newBidCode>/JobId}" type="Number" width="100%"/>
+              <Label text="Bid Group Code"/><Input value="{newBidCode>/BidGrpCd}" maxLength="2" width="100%"/>
+              <Label text="Headquarters Code"/><Input value="{newBidCode>/HdqtrsCd}" type="Number" width="100%"/>
+              <Label text="Contract Department ID"/><Input value="{newBidCode>/ContractDeptId}" type="Number" width="100%"/>
+              <Label text="Full-Time/Part-Time Code"/><Input value="{newBidCode>/FullPartTimeCd}" maxLength="2" width="100%"/>
+              <Label text="Work Schedule Group"/><Input value="{newBidCode>/WorkSchedGrpJB}" maxLength="8" width="100%"/>
+              <Label text="Shift Code"/><Input value="{newBidCode>/ShiftCd}" maxLength="1" width="100%"/>
+              <Label text="Job Vacancy Message"/><TextArea value="{newBidCode>/JobVacMsg}" maxLength="60" rows="3" width="100%"/>
+            </layout:SimpleForm>
+          </VBox>
+        </content>
+        <beginButton><Button text="Create" type="Emphasized" press=".onCreateBidCode"/></beginButton>
+        <endButton><Button text="Cancel" press=".onCancelNewBidCode"/></endButton>
+      </Dialog>
+    </dependents>
+    <footer>
+      <OverflowToolbar visible="{ui&gt;/editMode}">
+        <ToolbarSpacer/>
+        <Button text="{i18n>actionCancelEdit}" press=".onCancelEdit"/>
+        <Button text="{= ${ui&gt;/activeTabKey} === 'rules' ? 'Commit Rule Set' : 'Save' }" icon="sap-icon://save" type="Emphasized" press=".onSave"/>
+      </OverflowToolbar>
+    </footer>
+    <content>
+        <VBox width="100%" class="adminFullWidthContent">
+          <MessageStrip text="{i18n>readOnlyBanner}" type="Information" showIcon="true" class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiSmallMarginTop"/>
+          <IconTabBar id="adminTabs" expandable="false" stretchContentHeight="false" headerMode="Inline" applyContentPadding="false" selectedKey="{path: 'ui&gt;/activeTabKey', mode: 'OneWay'}" select=".onAdminTabSelect" class="adminTextTabs sapUiSmallMarginTop">
+            <items>
+              <IconTabFilter key="rules" text="{i18n>tabUnionRules}">
+                <VBox class="adminSectionPadding">
+                  <OverflowToolbar>
+                    <Title text="{i18n>titlePriorityRules}" level="H3" class="adminToolbarTitle"/>
+                    <Label text="{i18n>labelScenario}" labelFor="scenarioSelect"/>
+                    <Select id="scenarioSelect" selectedKey="{ui&gt;/currentScenario}" change=".onScenarioChange" width="10rem">
+                      <core:Item key="IBEW" text="IBEW"/>
+                      <core:Item key="ESC" text="ESC"/>
+                      <core:Item key="TRANSFER" text="Transfer"/>
+                    </Select>
+                    <ObjectStatus visible="{ui&gt;/ruleSetDirty}" text="Uncommitted Rule changes" state="Warning" icon="sap-icon://pending" tooltip="Commit the complete Rule Set when all changes are ready." class="sapUiTinyMarginBegin"/>
+                    <ObjectStatus visible="{ui&gt;/latestRuleCommitVisible}" text="{ui&gt;/latestRuleCommitText}" state="{ui&gt;/latestRuleCommitState}" icon="sap-icon://history" tooltip="{ui&gt;/latestRuleCommitTooltip}" class="sapUiSmallMarginBegin"/>
+                    <ToolbarSpacer/>
+                    <Button visible="{ui&gt;/editMode}" text="{i18n>actionAddRule}" icon="sap-icon://add" type="Emphasized" press=".onAddRule"/>
+                    <Button visible="{ui&gt;/editMode}" text="{i18n>actionDelete}" icon="sap-icon://delete" press=".onDeleteRule"/>
+                    <ToolbarSeparator/>
+                    <unified:FileUploader visible="{ui&gt;/editMode}" id="rulesImportUploader" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" tooltip="Import the selected scenario from a BidConnect rule CSV file" change=".onImportRules"/>
+                    <Button text="{i18n>actionExportCSV}" icon="sap-icon://download" tooltip="Export the selected scenario for mass maintenance" press=".onExportRules"/>
+                    <ToolbarSeparator/>
+                    <Button visible="{ui&gt;/editMode}" text="{i18n>actionMoveUp}" icon="sap-icon://slim-arrow-up" press=".onMoveRuleUp"/>
+                    <Button visible="{ui&gt;/editMode}" text="{i18n>actionMoveDown}" icon="sap-icon://slim-arrow-down" press=".onMoveRuleDown"/>
+                    <ToolbarSeparator/>
+                    <Button text="{i18n>actionValidate}" icon="sap-icon://validate" press=".onValidateRules"/>
+                  </OverflowToolbar>
+                  <Panel headerText="{i18n>panelRuleSetSettings}" expandable="true" expanded="false" class="adminRuleSetPanel sapUiTinyMarginTop">
+                    <content>
+                  <layout:SimpleForm id="ruleSetForm" editable="true" layout="ResponsiveGridLayout" labelSpanXL="2" labelSpanL="2" labelSpanM="3" labelSpanS="12" columnsXL="4" columnsL="4" columnsM="2" class="adminRuleSetForm sapUiTinyMarginTop">
+                    <Label text="Rule Set Description"/>
+                    <Input editable="{ui&gt;/editMode}" value="{description}" change=".onRuleConfigurationChanged"/>
+                    <Label text="Version"/>
+                    <Input editable="{ui&gt;/editMode}" value="{version}" change=".onRuleConfigurationChanged"/>
+                    <Label text="Effective From"/>
+                    <DatePicker editable="{ui&gt;/editMode}" value="{effectiveFrom}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onRuleConfigurationChanged"/>
+                    <Label text="Effective To"/>
+                    <DatePicker editable="{ui&gt;/editMode}" value="{effectiveTo}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onRuleConfigurationChanged"/>
+                    <Label text="Active"/>
+                    <CheckBox enabled="{ui&gt;/editMode}" selected="{isActive}" select=".onRuleConfigurationChanged"/>
+                  </layout:SimpleForm>
+                    </content>
+                  </Panel>
+                  <Text text="Make the complete change set in Edit mode, then use Commit Rule Set once it is ready. Leaving the Rules Studio with uncommitted changes prompts for Commit or Continue Editing; Cancel Edit also allows all changes to be discarded back to the Edit-start baseline. Fixed rules evaluate selected checks; LOP Override rules automatically require IN LOP and IN AREA and derive priority from the matching Headquarters Bid Rights row." class="adminHelpText sapUiTinyMarginTop"/>
+                  <HBox alignItems="Center" class="adminRuleLegend sapUiTinyMarginBottom">
+                    <ObjectStatus text="Effective today" state="Information" icon="sap-icon://message-information"/>
+                    <ObjectStatus text="Not effective today" state="None" icon="sap-icon://status-inactive" class="sapUiSmallMarginBegin"/>
+                  </HBox>
+                  <ScrollContainer id="rulesHorizontalScroll" width="100%" horizontal="true" vertical="false" focusable="true" class="adminRulesHorizontalScroll">
+                    <Table id="rulesTable" class="adminTable adminRulesTable" width="100%" fixedLayout="false" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" includeItemInSelection="true" rememberSelections="false" selectionChange=".onRuleSelectionChange" items="{                         path: '/BidPriorityRules',                         parameters: { $$updateGroupId: 'adminChanges' },                         sorter: { path: 'sequence', descending: false }                       }">
+                      <customData>
+                        <core:CustomData key="editmode" value="{= ${ui&gt;/editMode} ? 'true' : 'false' }" writeToDom="true"/>
+                      </customData>
+                      <dragDropConfig>
+                        <dnd:DragDropInfo enabled="{ui&gt;/editMode}" dropEffect="Move" sourceAggregation="items" targetAggregation="items" dropPosition="Between" dropLayout="Vertical" dragStart=".onRuleDragStart" drop=".onRuleDrop"/>
+                      </dragDropConfig>
+                      <columns>
+                        <Column width="4rem" hAlign="Center" visible="{ui&gt;/editMode}"><Text text="Move"/></Column>
+                        <Column width="6rem" class="adminRuleLeadColumn"><Text text="Order"/></Column>
+                        <Column width="18rem" class="adminRuleLeadColumn"><Text text="Condition / Description"/></Column>
+                        <Column width="10rem" class="adminRuleLeadColumn"><Text text="Priority Source"/></Column>
+                        <Column width="8rem" class="adminRuleLeadColumn"><Text text="Priority"/></Column>
+                        <Column width="8rem" hAlign="Center"><Text text="Rule Active"/></Column>
+                        <Column width="12rem"><Text text="A-Rights Claimed"/></Column>
+                        <Column width="12rem"><Text text="Employee Status"/></Column>
+                        <Column width="12rem"><Text text="Employee Union"/></Column>
+                        <Column width="12rem"><Text text="Employee FT/PT"/></Column>
+                        <Column width="12rem"><Text text="Hourly/Salary"/></Column>
+                        <Column width="12rem"><Text text="Personnel Subarea"/></Column>
+                        <Column width="12rem"><Text text="Position Union"/></Column>
+                        <Column width="12rem"><Text text="LOP Relationship"/></Column>
+                        <Column width="12rem"><Text text="LOP Pay Scale"/></Column>
+                        <Column width="12rem"><Text text="HQ Area"/></Column>
+                        <Column width="12rem"><Text text="Service Rep Job"/></Column>
+                        <Column width="12rem"><Text text="Min Months"/></Column>
+                        <Column width="18rem"><Text text="Notes"/></Column>
+                        <Column width="10rem"><Text text="Start Date"/></Column>
+                        <Column width="10rem"><Text text="End Date"/></Column>
+                        <Column width="12rem"><Text text="Last Changed"/></Column>
+                        <Column width="12rem"><Text text="Changed By"/></Column>
+                      </columns>
+                      <items>
+                        <ColumnListItem vAlign="Middle" type="Inactive" class="adminRuleRow"
+                          highlight="{parts: [{path: 'isActive'}, {path: 'effectiveFrom'}, {path: 'effectiveTo'}, {path: 'ui&gt;/todayDate'}], formatter: '.formatRuleHighlight'}"
+                          tooltip="{parts: [{path: 'isActive'}, {path: 'effectiveFrom'}, {path: 'effectiveTo'}, {path: 'ui&gt;/todayDate'}], formatter: '.formatRuleEffectivenessTooltip'}">
+                          <customData>
+                            <core:CustomData key="ruleeffectiveness" value="{parts: [{path: 'isActive'}, {path: 'effectiveFrom'}, {path: 'effectiveTo'}, {path: 'ui&gt;/todayDate'}], formatter: '.formatRuleEffectiveness'}" writeToDom="true"/>
+                          </customData>
+                          <cells>
+                            <core:Icon visible="{ui&gt;/editMode}" src="sap-icon://move" size="1.5rem" tooltip="Drag this row to a new position" decorative="false" class="adminRuleDragHandle"/>
+                            <VBox width="100%">
+                              <Input visible="{ui&gt;/editMode}" editable="{ui&gt;/editMode}" enabled="{ui&gt;/editMode}" value="{sequence}" type="Number" change=".onRuleConfigurationChanged"/>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{sequence}" class="adminRuleReadonlyValue" wrapping="false"/>
+                            </VBox>
+                            <VBox width="100%">
+                              <Input visible="{ui&gt;/editMode}" editable="{ui&gt;/editMode}" enabled="{ui&gt;/editMode}" value="{description}" change=".onRuleConfigurationChanged"/>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{description}" class="adminRuleReadonlyValue" wrapping="false" tooltip="{description}"/>
+                            </VBox>
+                            <VBox width="100%">
+                              <Select visible="{ui&gt;/editMode}" enabled="{ui&gt;/editMode}" selectedKey="{prioritySource}" change=".onRulePrioritySourceChange" width="100%">
+                                <core:Item key="FIXED" text="Fixed"/>
+                                <core:Item key="LOP_OVERRIDE" text="LOP Override"/>
+                              </Select>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{= ${prioritySource} === 'LOP_OVERRIDE' ? 'LOP Override' : 'Fixed' }" class="adminRuleReadonlyValue" wrapping="false"/>
+                            </VBox>
+                            <VBox width="100%">
+                              <Input visible="{ui&gt;/editMode}" editable="{= ${prioritySource} === 'FIXED' }" enabled="{= ${prioritySource} === 'FIXED' }" value="{priorityCode}" maxLength="3" placeholder="{= ${prioritySource} === 'LOP_OVERRIDE' ? 'Derived from Bid Rights' : '1-3 characters' }" change=".onRulePriorityCodeChange"/>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{= ${prioritySource} === 'LOP_OVERRIDE' ? 'Derived' : (${priorityCode} || '') }" class="adminRuleReadonlyValue adminPriorityReadonlyValue" wrapping="false"/>
+                            </VBox>
+                            <CheckBox enabled="{ui&gt;/editMode}" selected="{isActive}" select=".onRuleConfigurationChanged" tooltip="Enable or disable this entire rule row"/>
+                            <HBox width="100%" alignItems="Center" justifyContent="Center" class="adminCheckCell adminBooleanCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${demotionClaimedCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{demotionClaimedCheckActive}" select=".onRuleConfigurationChanged" tooltip="When selected, the bidder must have claimed A-rights on the submitted Bid" class="adminCheckToggle"/>
+                              <Text visible="{= !${ui&gt;/editMode} &amp;&amp; ${demotionClaimedCheckActive} }" text="Claimed" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue" wrapping="false"/>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminOperatorCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${employeeStatusCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{employeeStatusCheckActive}" select=".onRuleConfigurationChanged" tooltip="Enable this check" class="adminCheckToggle"/>
+                              <VBox visible="{ui&gt;/editMode}" width="100%" class="adminOperatorValueStack">
+                                <Select enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeStatusCheckActive} }" selectedKey="{employeeStatusCheckOperator}" change=".onRuleConfigurationChanged" width="100%" class="adminCheckOperator"><core:Item key="EQUALS" text="Equals"/><core:Item key="NOT_EQUALS" text="Does Not Equal"/><core:Item key="BEGINS_WITH" text="Begins With"/><core:Item key="CONTAINS" text="Contains"/></Select>
+                                <Input editable="{= ${prioritySource} === 'FIXED' }" value="{employeeStatusCheck}" enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeStatusCheckActive} }" placeholder="LTD or Active" change=".onRuleConfigurationChanged" width="100%"/>
+                              </VBox>
+                              <VBox visible="{= !${ui&gt;/editMode} &amp;&amp; ${employeeStatusCheckActive} }" width="100%" class="adminRuleConditionReadonlyStack">
+                                <Text text="{path: 'employeeStatusCheckOperator', formatter: '.formatRuleOperatorLabel'}" class="adminRuleOperatorReadonlyLabel" wrapping="false"/>
+                                <Text text="{employeeStatusCheck}" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleConditionReadonlyValue" wrapping="true"/>
+                              </VBox>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminOperatorCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${employeeUnionCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{employeeUnionCheckActive}" select=".onRuleConfigurationChanged" tooltip="Enable this check" class="adminCheckToggle"/>
+                              <VBox visible="{ui&gt;/editMode}" width="100%" class="adminOperatorValueStack">
+                                <Select enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeUnionCheckActive} }" selectedKey="{employeeUnionCheckOperator}" change=".onRuleConfigurationChanged" width="100%" class="adminCheckOperator"><core:Item key="EQUALS" text="Equals"/><core:Item key="NOT_EQUALS" text="Does Not Equal"/><core:Item key="BEGINS_WITH" text="Begins With"/><core:Item key="CONTAINS" text="Contains"/></Select>
+                                <Input editable="{= ${prioritySource} === 'FIXED' }" value="{employeeUnionCheck}" enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeUnionCheckActive} }" placeholder="IBEW or ESC" change=".onRuleConfigurationChanged" width="100%"/>
+                              </VBox>
+                              <VBox visible="{= !${ui&gt;/editMode} &amp;&amp; ${employeeUnionCheckActive} }" width="100%" class="adminRuleConditionReadonlyStack">
+                                <Text text="{path: 'employeeUnionCheckOperator', formatter: '.formatRuleOperatorLabel'}" class="adminRuleOperatorReadonlyLabel" wrapping="false"/>
+                                <Text text="{employeeUnionCheck}" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleConditionReadonlyValue" wrapping="true"/>
+                              </VBox>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminOperatorCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${employeeFullTimePartTimeCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{employeeFullTimePartTimeCheckActive}" select=".onRuleConfigurationChanged" tooltip="Enable this check" class="adminCheckToggle"/>
+                              <VBox visible="{ui&gt;/editMode}" width="100%" class="adminOperatorValueStack">
+                                <Select enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeFullTimePartTimeCheckActive} }" selectedKey="{employeeFullTimePartTimeCheckOperator}" change=".onRuleConfigurationChanged" width="100%" class="adminCheckOperator"><core:Item key="EQUALS" text="Equals"/><core:Item key="NOT_EQUALS" text="Does Not Equal"/><core:Item key="BEGINS_WITH" text="Begins With"/><core:Item key="CONTAINS" text="Contains"/></Select>
+                                <Input editable="{= ${prioritySource} === 'FIXED' }" value="{employeeFullTimePartTimeCheck}" enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeFullTimePartTimeCheckActive} }" placeholder="FULLTIME or PARTTIME" change=".onRuleConfigurationChanged" width="100%"/>
+                              </VBox>
+                              <VBox visible="{= !${ui&gt;/editMode} &amp;&amp; ${employeeFullTimePartTimeCheckActive} }" width="100%" class="adminRuleConditionReadonlyStack">
+                                <Text text="{path: 'employeeFullTimePartTimeCheckOperator', formatter: '.formatRuleOperatorLabel'}" class="adminRuleOperatorReadonlyLabel" wrapping="false"/>
+                                <Text text="{employeeFullTimePartTimeCheck}" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleConditionReadonlyValue" wrapping="true"/>
+                              </VBox>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminOperatorCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${employeeHourlySalariedCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{employeeHourlySalariedCheckActive}" select=".onRuleConfigurationChanged" tooltip="Enable this check" class="adminCheckToggle"/>
+                              <VBox visible="{ui&gt;/editMode}" width="100%" class="adminOperatorValueStack">
+                                <Select enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeHourlySalariedCheckActive} }" selectedKey="{employeeHourlySalariedCheckOperator}" change=".onRuleConfigurationChanged" width="100%" class="adminCheckOperator"><core:Item key="EQUALS" text="Equals"/><core:Item key="NOT_EQUALS" text="Does Not Equal"/><core:Item key="BEGINS_WITH" text="Begins With"/><core:Item key="CONTAINS" text="Contains"/></Select>
+                                <Input editable="{= ${prioritySource} === 'FIXED' }" value="{employeeHourlySalariedCheck}" enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeeHourlySalariedCheckActive} }" placeholder="HOURLY or SALARIED" change=".onRuleConfigurationChanged" width="100%"/>
+                              </VBox>
+                              <VBox visible="{= !${ui&gt;/editMode} &amp;&amp; ${employeeHourlySalariedCheckActive} }" width="100%" class="adminRuleConditionReadonlyStack">
+                                <Text text="{path: 'employeeHourlySalariedCheckOperator', formatter: '.formatRuleOperatorLabel'}" class="adminRuleOperatorReadonlyLabel" wrapping="false"/>
+                                <Text text="{employeeHourlySalariedCheck}" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleConditionReadonlyValue" wrapping="true"/>
+                              </VBox>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminOperatorCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${employeePersonnelSubAreaCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{employeePersonnelSubAreaCheckActive}" select=".onRuleConfigurationChanged" tooltip="Enable this check" class="adminCheckToggle"/>
+                              <VBox visible="{ui&gt;/editMode}" width="100%" class="adminOperatorValueStack">
+                                <Select enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeePersonnelSubAreaCheckActive} }" selectedKey="{employeePersonnelSubAreaCheckOperator}" change=".onRuleConfigurationChanged" width="100%" class="adminCheckOperator"><core:Item key="EQUALS" text="Equals"/><core:Item key="NOT_EQUALS" text="Does Not Equal"/><core:Item key="BEGINS_WITH" text="Begins With"/><core:Item key="CONTAINS" text="Contains"/></Select>
+                                <Input editable="{= ${prioritySource} === 'FIXED' }" value="{employeePersonnelSubAreaCheck}" enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${employeePersonnelSubAreaCheckActive} }" placeholder="Personnel subarea" change=".onRuleConfigurationChanged" width="100%"/>
+                              </VBox>
+                              <VBox visible="{= !${ui&gt;/editMode} &amp;&amp; ${employeePersonnelSubAreaCheckActive} }" width="100%" class="adminRuleConditionReadonlyStack">
+                                <Text text="{path: 'employeePersonnelSubAreaCheckOperator', formatter: '.formatRuleOperatorLabel'}" class="adminRuleOperatorReadonlyLabel" wrapping="false"/>
+                                <Text text="{employeePersonnelSubAreaCheck}" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleConditionReadonlyValue" wrapping="true"/>
+                              </VBox>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminOperatorCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${positionUnionCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{positionUnionCheckActive}" select=".onRuleConfigurationChanged" tooltip="Enable this check" class="adminCheckToggle"/>
+                              <VBox visible="{ui&gt;/editMode}" width="100%" class="adminOperatorValueStack">
+                                <Select enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${positionUnionCheckActive} }" selectedKey="{positionUnionCheckOperator}" change=".onRuleConfigurationChanged" width="100%" class="adminCheckOperator"><core:Item key="EQUALS" text="Equals"/><core:Item key="NOT_EQUALS" text="Does Not Equal"/><core:Item key="BEGINS_WITH" text="Begins With"/><core:Item key="CONTAINS" text="Contains"/></Select>
+                                <Input editable="{= ${prioritySource} === 'FIXED' }" value="{positionUnionCheck}" enabled="{= ${prioritySource} === 'FIXED' &amp;&amp; ${positionUnionCheckActive} }" placeholder="Union or pattern" change=".onRuleConfigurationChanged" width="100%"/>
+                              </VBox>
+                              <VBox visible="{= !${ui&gt;/editMode} &amp;&amp; ${positionUnionCheckActive} }" width="100%" class="adminRuleConditionReadonlyStack">
+                                <Text text="{path: 'positionUnionCheckOperator', formatter: '.formatRuleOperatorLabel'}" class="adminRuleOperatorReadonlyLabel" wrapping="false"/>
+                                <Text text="{positionUnionCheck}" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleConditionReadonlyValue" wrapping="true"/>
+                              </VBox>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminRuleChoiceCell adminRuleChoiceRow">
+                              <customData><core:CustomData key="activecheck" value="{= ${lopRelationshipCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{lopRelationshipCheckActive}" select=".onLopRelationshipCheckToggle" tooltip="Enable the LOP relationship lookup" class="adminCheckToggle"/>
+                              <Select visible="{parts: [{path: 'ui&gt;/editMode'}, {path: 'prioritySource'}, {path: 'lopRelationshipCheckActive'}], formatter: '.formatRuleChoiceEditVisible'}" enabled="{= ${prioritySource} === 'FIXED' }" selectedKey="{lopRelationshipCheck}" change=".onRuleConfigurationChanged" width="100%" class="adminRuleChoiceSelect"><layoutData><FlexItemData growFactor="1" shrinkFactor="1"/></layoutData><core:Item key="NOT_IN_LOP" text="NOT IN LOP"/><core:Item key="IN_LOP" text="IN LOP"/><core:Item key="LOP_SAME_OR_HIGHER" text="LOP SAME OR HIGHER"/><core:Item key="LOP_NEXT_LOWER" text="LOP NEXT LOWER"/></Select>
+                              <Text visible="{parts: [{path: 'ui&gt;/editMode'}, {path: 'prioritySource'}, {path: 'lopRelationshipCheckActive'}], formatter: '.formatRuleChoiceDisplayVisible'}" text="{parts: [{path: 'prioritySource'}, {path: 'lopRelationshipCheck'}], formatter: '.formatLopReadonlyCriterion'}" wrapping="true" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleChoiceReadonlyValue"><layoutData><FlexItemData growFactor="1" shrinkFactor="1"/></layoutData></Text>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${lopPayScaleCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{lopPayScaleCheckActive}" select=".onRuleConfigurationChanged" tooltip="Require the effective LOP row Pay Scale to match the Employee Pay Scale Type" class="adminCheckToggle"/>
+                              <Text visible="{= ${lopPayScaleCheckActive} === true }" text="Match employee pay scale" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue" wrapping="true"/>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell adminRuleChoiceCell adminRuleChoiceRow">
+                              <customData><core:CustomData key="activecheck" value="{= ${headquartersAreaCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{headquartersAreaCheckActive}" select=".onHeadquartersAreaCheckToggle" tooltip="Enable the Headquarters Bid Rights lookup" class="adminCheckToggle"/>
+                              <Select visible="{parts: [{path: 'ui&gt;/editMode'}, {path: 'prioritySource'}, {path: 'headquartersAreaCheckActive'}], formatter: '.formatRuleChoiceEditVisible'}" enabled="{= ${prioritySource} === 'FIXED' }" selectedKey="{headquartersAreaCheck}" change=".onRuleConfigurationChanged" width="100%" class="adminRuleChoiceSelect"><layoutData><FlexItemData growFactor="1" shrinkFactor="1"/></layoutData><core:Item key="IN_AREA" text="IN AREA"/><core:Item key="OUT_OF_AREA" text="OUT OF AREA"/></Select>
+                              <Text visible="{parts: [{path: 'ui&gt;/editMode'}, {path: 'prioritySource'}, {path: 'headquartersAreaCheckActive'}], formatter: '.formatRuleChoiceDisplayVisible'}" text="{parts: [{path: 'prioritySource'}, {path: 'headquartersAreaCheck'}], formatter: '.formatHeadquartersReadonlyCriterion'}" wrapping="true" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue adminRuleChoiceReadonlyValue"><layoutData><FlexItemData growFactor="1" shrinkFactor="1"/></layoutData></Text>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${serviceRepresentativeJobCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{serviceRepresentativeJobCheckActive}" select=".onRuleConfigurationChanged" tooltip="Require the Posting Job Code to be an active effective Service Representative Job" class="adminCheckToggle"/>
+                              <Text visible="{= ${serviceRepresentativeJobCheckActive} === true }" text="Posting job is Service Rep" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue" wrapping="true"/>
+                            </HBox>
+                            <HBox width="100%" alignItems="Center" class="adminCheckCell">
+                              <customData><core:CustomData key="activecheck" value="{= ${minimumMonthsWithCompanyCheckActive} ? 'true' : 'false' }" writeToDom="true"/></customData>
+                              <CheckBox enabled="{= ${ui&gt;/editMode} &amp;&amp; ${prioritySource} === 'FIXED' }" selected="{minimumMonthsWithCompanyCheckActive}" select=".onRuleConfigurationChanged" tooltip="Require Employee Months with Company to meet the effective LOP row minimum" class="adminCheckToggle"/>
+                              <Text visible="{= ${minimumMonthsWithCompanyCheckActive} === true }" text="Meet LOP minimum" class="adminRuleReadonlyValue adminRuleCheckReadonlyValue" wrapping="true"/>
+                            </HBox>
+                            <VBox width="100%">
+                              <Input visible="{ui&gt;/editMode}" editable="{ui&gt;/editMode}" enabled="{ui&gt;/editMode}" value="{notes}" change=".onRuleConfigurationChanged"/>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{notes}" class="adminRuleReadonlyValue" wrapping="false" tooltip="{notes}"/>
+                            </VBox>
+                            <VBox width="100%">
+                              <DatePicker visible="{ui&gt;/editMode}" editable="{ui&gt;/editMode}" enabled="{ui&gt;/editMode}" value="{effectiveFrom}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onRuleConfigurationChanged" width="100%"/>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{path: 'effectiveFrom', formatter: '.formatRuleDate'}" class="adminRuleReadonlyValue adminRuleAuditValue" wrapping="false"/>
+                            </VBox>
+                            <VBox width="100%">
+                              <DatePicker visible="{ui&gt;/editMode}" editable="{ui&gt;/editMode}" enabled="{ui&gt;/editMode}" value="{effectiveTo}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onRuleConfigurationChanged" width="100%"/>
+                              <Text visible="{= !${ui&gt;/editMode} }" text="{path: 'effectiveTo', formatter: '.formatRuleDate'}" class="adminRuleReadonlyValue adminRuleAuditValue" wrapping="false"/>
+                            </VBox>
+                            <Text text="{parts: [{path: 'lastChangedAt'}, {path: 'modifiedAt'}, {path: 'createdAt'}], formatter: '.formatRuleChangedAt'}" wrapping="false" class="adminRuleReadonlyValue adminRuleAuditValue"/>
+                            <Text text="{parts: [{path: 'lastChangedBy'}, {path: 'modifiedBy'}, {path: 'createdBy'}], formatter: '.formatChangedBy'}" wrapping="false" class="adminRuleReadonlyValue adminRuleAuditValue"/>
+                          </cells>
+                        </ColumnListItem>
+                      </items>
+                    </Table>
+                  </ScrollContainer>
+                </VBox>
+              </IconTabFilter>
+
+
+              <IconTabFilter key="config" text="Maintain Config Tables">
+                <VBox class="adminSectionPadding">
+                  <OverflowToolbar>
+                    <Title text="Configuration Tables" level="H3"/>
+                    <Label text="Table" labelFor="configTableSelect"/>
+                    <Select id="configTableSelect" selectedKey="{ui&gt;/configTableKey}" change=".onConfigTableChange" width="16rem">
+                      <core:Item key="HEADQUARTER_BID_RIGHTS" text="Headquarter Bid Rights"/>
+                      <core:Item key="JOB_LOPS" text="LOP Relationships"/>
+                      <core:Item key="SERVICE_REP_JOBS" text="Service Rep Job Codes"/>
+                    </Select>
+                    <SearchField id="configSearchField" width="20rem" value="{ui&gt;/configSearch}" placeholder="Search current table" liveChange=".onConfigSearch"/>
+                    <Label text="Sort By" labelFor="configSortSelect"/>
+                    <Select id="configSortSelect" width="13rem" selectedKey="{ui&gt;/configSortField}" change=".onConfigSortChange" items="{ path: 'ui&gt;/configSortOptions', templateShareable: false }">
+                      <core:Item key="{ui&gt;key}" text="{ui&gt;text}"/>
+                    </Select>
+                    <Button icon="{= ${ui&gt;/configSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Toggle ascending or descending sort" press=".onConfigSortDirection"/>
+                    <ToolbarSpacer/>
+                    <Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddConfigRow"/>
+                    <Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeleteConfigRow"/>
+                    <ToolbarSeparator/>
+                    <unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv">
+                      <unified:customData>
+                        <core:CustomData key="area" value="config"/>
+                      </unified:customData>
+                    </unified:FileUploader>
+                    <Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv">
+                      <customData><core:CustomData key="area" value="config"/></customData>
+                    </Button>
+                  </OverflowToolbar>
+                  <MessageStrip text="Maintain one reference table at a time. CSV import supports Merge Rows or Replace Table after validation." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+
+                  <VBox visible="{= ${ui&gt;/configTableKey} === 'HEADQUARTER_BID_RIGHTS' }">
+                    <Title text="Headquarter Bid Rights" level="H4" class="sapUiTinyMarginBottom"/>
+                    <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true" class="adminConfigHorizontalScroll">
+                    <Table fixedLayout="false" id="headquarterTable" width="100%" class="adminConfigWideTable" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" sticky="ColumnHeaders" growing="true" growingThreshold="25" items="{/HeadquarterBidRights}">
+                      <columns>
+                        <Column width="9rem"><Text text="Job Code"/></Column><Column width="10rem"><Text text="Labor Agreement Dept"/></Column>
+                        <Column width="8rem"><Text text="Headquarter"/></Column><Column width="9rem"><Text text="Personnel Subarea"/></Column>
+                        <Column width="8rem"><Text text="Start Date"/></Column><Column width="8rem"><Text text="End Date"/></Column>
+                        <Column width="7rem"><Text text="Bid Rights Code"/></Column><Column width="6rem"><Text text="Active"/></Column>
+                        <Column width="9rem"><Text text="Last Updated By"/></Column><Column width="13rem"><Text text="Last Updated At"/></Column>
+                        <Column width="16rem"><Text text="Notes"/></Column>
+                      </columns>
+                      <items><ColumnListItem><cells>
+                        <Input editable="{ui&gt;/editMode}" value="{jobCode_code}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{laborAgreementDept}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{headquarter_code}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{personnelSubArea}" change=".onConfigurationChanged"/>
+                        <DatePicker editable="{ui&gt;/editMode}" value="{beginDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/>
+                        <DatePicker editable="{ui&gt;/editMode}" value="{endDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{bidRightsCode}" maxLength="3" change=".onPriorityCodeChange"/>
+                        <CheckBox enabled="{ui&gt;/editMode}" selected="{isActive}" select=".onConfigurationChanged"/>
+                        <Text text="{sourceOperatorId}"/><Text text="{path: 'sourceLastUpdatedAt', formatter: '.formatDateTime'}"/>
+                        <Input editable="{ui&gt;/editMode}" value="{notes}" change=".onConfigurationChanged"/>
+                      </cells></ColumnListItem></items>
+                    </Table>
+                    </ScrollContainer>
+                  </VBox>
+
+                  <VBox visible="{= ${ui&gt;/configTableKey} === 'JOB_LOPS' }">
+                    <Title text="Line of Progression Relationships" level="H4" class="sapUiTinyMarginBottom"/>
+                    <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true" class="adminConfigHorizontalScroll">
+                    <Table fixedLayout="false" id="lopTable" width="100%" class="adminConfigWideTable" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" sticky="ColumnHeaders" growing="true" growingThreshold="25" items="{/JobLOPs}">
+                      <columns>
+                        <Column width="11rem"><Text text="Posting Job Code"/></Column><Column width="11rem"><Text text="Employee Job Code"/></Column>
+                        <Column width="10rem"><Text text="Relationship"/></Column><Column width="9rem"><Text text="Union"/></Column>
+                        <Column width="8rem"><Text text="Start Date"/></Column><Column width="8rem"><Text text="End Date"/></Column>
+                        <Column width="7rem"><Text text="Months With Co."/></Column><Column width="8rem"><Text text="Pay Scale"/></Column>
+                        <Column width="7rem"><Text text="Priority Override"/></Column><Column width="7rem"><Text text="Months in LOP"/></Column>
+                        <Column width="6rem"><Text text="Active"/></Column><Column width="9rem"><Text text="Last Updated By"/></Column>
+                        <Column width="13rem"><Text text="Last Updated At"/></Column><Column width="18rem"><Text text="Note"/></Column>
+                      </columns>
+                      <items><ColumnListItem><cells>
+                        <Input editable="{ui&gt;/editMode}" value="{jobCode_code}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{relatedJobCode_code}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{direction}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{union_code}" change=".onConfigurationChanged"/>
+                        <DatePicker editable="{ui&gt;/editMode}" value="{beginDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/>
+                        <DatePicker editable="{ui&gt;/editMode}" value="{endDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{monthsWithCompany}" type="Number" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{payScale}" change=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{bidPriorityOverride}" maxLength="3" change=".onPriorityCodeChange"/>
+                        <Input editable="{ui&gt;/editMode}" value="{mainLopIndicator}" change=".onConfigurationChanged"/>
+                        <CheckBox enabled="{ui&gt;/editMode}" selected="{isActive}" select=".onConfigurationChanged"/>
+                        <Text text="{sourceOperatorId}"/><Text text="{path: 'sourceLastUpdatedAt', formatter: '.formatDateTime'}"/>
+                        <Input editable="{ui&gt;/editMode}" value="{referenceNote}" change=".onConfigurationChanged"/>
+                      </cells></ColumnListItem></items>
+                    </Table>
+                    </ScrollContainer>
+                  </VBox>
+
+                  <VBox visible="{= ${ui&gt;/configTableKey} === 'SERVICE_REP_JOBS' }">
+                    <Title text="Service Representative Job Codes" level="H4" class="sapUiTinyMarginBottom"/>
+                    <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true" class="adminConfigHorizontalScroll">
+                    <Table fixedLayout="false" id="serviceRepTable" width="100%" class="adminConfigWideTable" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" sticky="ColumnHeaders" growing="true" items="{/ServiceRepresentativeJobCodes}">
+                      <columns><Column width="12rem"><Text text="Job Code"/></Column><Column width="10rem"><Text text="Start Date"/></Column>
+                        <Column width="10rem"><Text text="End Date"/></Column><Column width="7rem"><Text text="Active"/></Column><Column><Text text="Notes"/></Column></columns>
+                      <items><ColumnListItem><cells>
+                        <Input editable="{ui&gt;/editMode}" value="{jobCode_code}" change=".onConfigurationChanged"/>
+                        <DatePicker editable="{ui&gt;/editMode}" value="{beginDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/>
+                        <DatePicker editable="{ui&gt;/editMode}" value="{endDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/>
+                        <CheckBox enabled="{ui&gt;/editMode}" selected="{isActive}" select=".onConfigurationChanged"/>
+                        <Input editable="{ui&gt;/editMode}" value="{notes}" change=".onConfigurationChanged"/>
+                      </cells></ColumnListItem></items>
+                    </Table>
+                    </ScrollContainer>
+                  </VBox>
+                </VBox>
+              </IconTabFilter>
+
+              <IconTabFilter key="picklists" text="Maintain Picklists">
+                <VBox class="adminSectionPadding">
+                  <OverflowToolbar>
+                    <Title text="Application Picklists" level="H3"/>
+                    <Label text="Picklist" labelFor="picklistTableSelect"/>
+                    <Select id="picklistTableSelect" selectedKey="{ui&gt;/picklistTableKey}" change=".onPicklistTableChange" width="15rem">
+                      <core:Item key="VACANCY_REASONS" text="Vacancy Reasons"/><core:Item key="SITES" text="Locations"/><core:Item key="HEADQUARTERS" text="Headquarters"/>
+                      <core:Item key="BID_CODES" text="Bid Codes"/><core:Item key="HOW_FILLED" text="How Filled"/><core:Item key="CONTRACT_SECTIONS" text="Contract Sections"/><core:Item key="BID_UNITS" text="Bid Units"/>
+                      <core:Item key="UNIONS" text="Unions"/><core:Item key="JOB_CODES" text="Job Codes"/>
+                      <core:Item key="BIDDER_INSTRUCTIONS" text="Bidder Instructions"/><core:Item key="AWARD_EVENTS" text="Award Events"/><core:Item key="AWARD_EVENT_REASONS" text="Award Event Reasons"/>
+                      <core:Item key="PICKLIST_VALUES" text="Generic Picklist Values"/>
+                    </Select>
+                    <SearchField width="15rem" value="{ui&gt;/picklistSearch}" placeholder="Search selected picklist" liveChange=".onPicklistSearch"/>
+                    <Label text="Sort By" labelFor="picklistSortSelect"/>
+                    <Select id="picklistSortSelect" width="12rem" selectedKey="{ui&gt;/picklistSortField}" items="{ path: 'ui&gt;/picklistSortOptions', templateShareable: false }" change=".onPicklistSortChange">
+                      <core:Item key="{ui&gt;key}" text="{ui&gt;text}"/>
+                    </Select>
+                    <Button icon="{= ${ui&gt;/picklistSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onPicklistSortDirection"/>
+                    <ToolbarSpacer/>
+                    <Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddPicklistRow"/>
+                    <Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeletePicklistRow"/>
+                    <ToolbarSeparator/>
+                    <unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv">
+                      <unified:customData>
+                        <core:CustomData key="area" value="picklist"/>
+                      </unified:customData>
+                    </unified:FileUploader>
+                    <Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="picklist"/></customData></Button>
+                  </OverflowToolbar>
+                  <MessageStrip text="These values are consumed by BidConnect screens. Codes should be treated as stable business keys after they are saved." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+
+                  <Table fixedLayout="false" id="vacancyReasonsTable" visible="{= ${ui&gt;/picklistTableKey} === 'VACANCY_REASONS' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/VacancyReasons}" growing="true" sticky="ColumnHeaders">
+                    <columns><Column width="14rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column></columns>
+                    <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                  </Table>
+                  <Table fixedLayout="false" id="sitesTable" visible="{= ${ui&gt;/picklistTableKey} === 'SITES' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/Locations}" growing="true" growingThreshold="50" sticky="ColumnHeaders">
+                    <columns><Column width="14rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column></columns>
+                    <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                  </Table>
+                  <Table fixedLayout="false" id="headquartersTable" visible="{= ${ui&gt;/picklistTableKey} === 'HEADQUARTERS' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/Headquarters}" growing="true" growingThreshold="50" sticky="ColumnHeaders">
+                    <columns><Column width="14rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column></columns>
+                    <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                  </Table>
+                  <ScrollContainer visible="{= ${ui&gt;/picklistTableKey} === 'BID_CODES' }" width="100%" horizontal="true" vertical="false" focusable="true">
+                    <Table fixedLayout="false" id="bidCodesTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/BidCodes}" growing="true" growingThreshold="50" sticky="ColumnHeaders">
+                      <columns><Column width="7rem"><Text text="BidCodeId"/></Column><Column width="9rem"><Text text="StartDt"/></Column><Column width="9rem"><Text text="EndDt"/></Column><Column width="10rem"><Text text="ShortDesc"/></Column><Column width="18rem"><Text text="LongDesc"/></Column><Column width="9rem"><Text text="JobId"/></Column><Column width="8rem"><Text text="BidGrpCd"/></Column><Column width="8rem"><Text text="HdqtrsCd"/></Column><Column width="10rem"><Text text="ContractDeptId"/></Column><Column width="9rem"><Text text="FullPartTimeCd"/></Column><Column width="10rem"><Text text="WorkSchedGrpJB"/></Column><Column width="7rem"><Text text="ShiftCd"/></Column><Column width="22rem"><Text text="JobVacMsg"/></Column><Column width="11rem"><Text text="LstUpdOprID"/></Column><Column width="13rem"><Text text="LstUpdDt"/></Column><Column width="7rem"><Text text="ID"/></Column></columns>
+                      <items><ColumnListItem><cells><Text text="{BidCodeId}" wrapping="false" tooltip="{= 'Bid Code ' + ${BidCodeId} }" class="adminGeneratedCode"/><DatePicker editable="{ui&gt;/editMode}" value="{StartDt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{EndDt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ShortDesc}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LongDesc}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{JobId}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{BidGrpCd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{HdqtrsCd}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ContractDeptId}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{FullPartTimeCd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{WorkSchedGrpJB}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ShiftCd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{JobVacMsg}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprID}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{LstUpdDt}" valueFormat="yyyy-MM-dd'T'HH:mm:ss" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="false" value="{ID}" type="Number"/></cells></ColumnListItem></items>
+                    </Table>
+                  </ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/picklistTableKey} === 'HOW_FILLED' }" width="100%" horizontal="true" vertical="false" focusable="true">
+                    <Table fixedLayout="false" id="howFilledTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/HowFilledOptions}" growing="true" sticky="ColumnHeaders">
+                      <columns><Column width="12rem"><Text text="How Filled Code"/></Column><Column width="28rem"><Text text="Description"/></Column><Column width="8rem"><Text text="ID"/></Column><Column width="14rem"><Text text="Last Updated By"/></Column></columns>
+                      <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{HowFilledCd}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{HowFilledDesc}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprId}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                    </Table>
+                  </ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/picklistTableKey} === 'CONTRACT_SECTIONS' }" width="100%" horizontal="true" vertical="false" focusable="true">
+                    <Table fixedLayout="false" id="contractSectionsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/ContractSections}" growing="true" growingThreshold="50" sticky="ColumnHeaders">
+                      <columns><Column width="11rem"><Text text="Personnel Subarea"/></Column><Column width="16rem"><Text text="Contract Section"/></Column><Column width="9rem"><Text text="Obsolete"/></Column><Column width="11rem"><Text text="How Filled Code"/></Column><Column width="7rem"><Text text="ID"/></Column><Column width="12rem"><Text text="Last Updated By"/></Column></columns>
+                      <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{PrsnlSubArea}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ContractSectionCd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ObsoleteCd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{HowFilledCd}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprId}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                    </Table>
+                  </ScrollContainer>
+                  <Table fixedLayout="false" id="bidUnitsTable" visible="{= ${ui&gt;/picklistTableKey} === 'BID_UNITS' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/BidUnits}" growing="true" sticky="ColumnHeaders">
+                    <columns><Column width="14rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column></columns>
+                    <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                  </Table>
+                  <Table fixedLayout="false" id="unionsTable" visible="{= ${ui&gt;/picklistTableKey} === 'UNIONS' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/Unions}" growing="true" sticky="ColumnHeaders">
+                    <columns><Column width="14rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column></columns>
+                    <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                  </Table>
+                  <Table fixedLayout="false" id="jobCodesTable" visible="{= ${ui&gt;/picklistTableKey} === 'JOB_CODES' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/JobCodes}" growing="true" sticky="ColumnHeaders">
+                    <columns><Column width="14rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column></columns>
+                    <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/></cells></ColumnListItem></items>
+                  </Table>
+                  <Table fixedLayout="false" id="picklistValuesTable" visible="{= ${ui&gt;/picklistTableKey} === 'PICKLIST_VALUES' || ${ui&gt;/picklistTableKey} === 'BIDDER_INSTRUCTIONS' || ${ui&gt;/picklistTableKey} === 'AWARD_EVENTS' || ${ui&gt;/picklistTableKey} === 'AWARD_EVENT_REASONS' }" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/PicklistValues}" growing="true" sticky="ColumnHeaders">
+                    <columns><Column width="12rem"><Text text="Picklist Name"/></Column><Column width="12rem"><Text text="Source System"/></Column><Column width="12rem"><Text text="Code"/></Column><Column><Text text="Description"/></Column><Column width="12rem"><Text text="Parent Code"/></Column><Column visible="{= ${ui&gt;/picklistTableKey} === 'BIDDER_INSTRUCTIONS' }" width="34rem"><Text text="Formatted Instructions"/></Column><Column width="7rem"><Text text="Active"/></Column></columns>
+                    <items><ColumnListItem><cells>
+                      <Input editable="{ui&gt;/editMode}" value="{tableName}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{sourceSystem}" change=".onConfigurationChanged"/>
+                      <Input editable="{ui&gt;/editMode}" value="{code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{description}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{parentCode}" change=".onConfigurationChanged"/>
+                      <rte:RichTextEditor visible="{= ${ui&gt;/picklistTableKey} === 'BIDDER_INSTRUCTIONS' }" editable="{ui&gt;/editMode}" value="{richText}" width="100%" height="10rem" change=".onConfigurationChanged"/>
+                      <CheckBox enabled="{ui&gt;/editMode}" selected="{isActive}" select=".onConfigurationChanged"/>
+                    </cells></ColumnListItem></items>
+                  </Table>
+                </VBox>
+              </IconTabFilter>
+
+              <IconTabFilter key="bidActions" text="Maintain Bid Actions">
+                <VBox class="adminSectionPadding">
+                  <OverflowToolbar>
+                    <Title text="Bid Actions and Reasons" level="H3"/>
+                    <Label text="Configuration" labelFor="bidActionTableSelect"/>
+                    <Select id="bidActionTableSelect" selectedKey="{ui&gt;/bidActionTableKey}" change=".onBidActionTableChange" width="17rem">
+                      <core:Item key="SOURCE_ACTIONS" text="Source Actions"/><core:Item key="SOURCE_ACTION_REASONS" text="Source Action Reasons"/><core:Item key="SOURCE_NEXT_ACTIONS" text="Next Available Actions"/><core:Item key="SOURCE_REQUISITION_STATUSES" text="Requisition Statuses"/><core:Item key="SOURCE_REQUISITION_STATUS_REASONS" text="Requisition Status Reasons"/><core:Item key="SOURCE_AWARD_DISPOSITIONS" text="Award Dispositions"/><core:Item key="SOURCE_NEXT_AWARD_DISPOSITIONS" text="Next Available Award Dispositions"/>
+                    </Select>
+                    <SearchField width="16rem" placeholder="Search selected table" value="{ui&gt;/bidActionSearch}" liveChange=".onBidActionSearch"/>
+                    <Label text="Sort By" labelFor="bidActionSortSelect"/>
+                    <Select id="bidActionSortSelect" width="13rem" selectedKey="{ui&gt;/bidActionSortField}" items="{ path: 'ui&gt;/bidActionSortOptions', templateShareable: false }" change=".onBidActionSortChange">
+                      <core:Item key="{ui&gt;key}" text="{ui&gt;text}"/>
+                    </Select>
+                    <Button icon="{= ${ui&gt;/bidActionSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onBidActionSortDirection"/>
+                    <ToolbarSpacer/>
+                    <Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddBidActionRow"/>
+                    <Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeleteBidActionRow"/>
+                    <ToolbarSeparator/>
+                    <unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv">
+                      <unified:customData>
+                        <core:CustomData key="area" value="bidAction"/>
+                      </unified:customData>
+                    </unified:FileUploader>
+                    <Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="bidAction"/></customData></Button>
+                  </OverflowToolbar>
+                  <MessageStrip text="Maintain the governed action chain: Action + Action Reason can set Award Disposition; Award Disposition maps to Requisition Status + Status Reason. Next Available Actions continues to govern valid next Action/Reason pairs." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+
+
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_ACTIONS' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceActionsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/ApplicantActions}" growing="true" sticky="ColumnHeaders"><columns><Column width="9rem"><Text text="ActionType"/></Column><Column width="18rem"><Text text="ActionDesc"/></Column><Column width="12rem"><Text text="LstUpdOprID"/></Column><Column width="14rem"><Text text="LstUpdDt"/></Column><Column width="7rem"><Text text="ID"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{ActionType}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ActionDesc}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprID}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{LstUpdDt}" valueFormat="yyyy-MM-dd'T'HH:mm:ss" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_ACTION_REASONS' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceActionReasonsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/ApplicantActionReasons}" growing="true" sticky="ColumnHeaders"><columns><Column width="8rem"><Text text="ActionType"/></Column><Column width="8rem"><Text text="ActionRsn"/></Column><Column width="24rem"><Text text="ActionRsnDesc"/></Column><Column width="9rem"><Text text="DisplayOrder"/></Column><Column width="9rem"><Text text="AwardDispStat"/></Column><Column width="12rem"><Text text="LstUpdOprID"/></Column><Column width="14rem"><Text text="LstUpdDt"/></Column><Column width="10rem"><Text text="CommentRequired"/></Column><Column width="8rem"><Text text="Final"/></Column><Column width="7rem"><Text text="ID"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{ActionType}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ActionRsn}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ActionRsnDesc}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{DisplayOrder}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{AwardDispStat}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprID}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{LstUpdDt}" valueFormat="yyyy-MM-dd'T'HH:mm:ss" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{CommentRequired}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{IsFinal}" select=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_NEXT_ACTIONS' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceNextActionsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/NextAvailableActions}" growing="true" sticky="ColumnHeaders"><columns><Column width="9rem"><Text text="ActionType"/></Column><Column width="9rem"><Text text="ActionRsn"/></Column><Column width="9rem"><Text text="DisplayOrder"/></Column><Column width="11rem"><Text text="ActionType_Next"/></Column><Column width="11rem"><Text text="ActionRsn_Next"/></Column><Column width="12rem"><Text text="LstUpdOprID"/></Column><Column width="14rem"><Text text="LstUpdDt"/></Column><Column width="7rem"><Text text="ID"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{ActionType}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ActionRsn}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{DisplayOrder}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ActionType_Next}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ActionRsn_Next}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprID}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{LstUpdDt}" valueFormat="yyyy-MM-dd'T'HH:mm:ss" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_REQUISITION_STATUSES' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceRequisitionStatusesTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/RequisitionStatuses}" growing="true" sticky="ColumnHeaders"><columns><Column width="10rem"><Text text="ReqStat"/></Column><Column width="28rem"><Text text="ReqStatDesc"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{ReqStat}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ReqStatDesc}" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_REQUISITION_STATUS_REASONS' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceRequisitionStatusReasonsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/RequisitionStatusReasons}" growing="true" sticky="ColumnHeaders"><columns><Column width="10rem"><Text text="ReqStat"/></Column><Column width="12rem"><Text text="ReqStatReas"/></Column><Column width="38rem"><Text text="ReqStatReasDesc"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{ReqStat}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ReqStatReas}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ReqStatReasDesc}" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_AWARD_DISPOSITIONS' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceAwardDispositionsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/AwardDispositions}" growing="true" sticky="ColumnHeaders"><columns><Column width="9rem"><Text text="AwardDispStat"/></Column><Column width="24rem"><Text text="AwardDispStatDesc"/></Column><Column width="8rem"><Text text="ReqStat"/></Column><Column width="9rem"><Text text="ReqStatReas"/></Column><Column width="10rem"><Text text="DeriveStartDtInd"/></Column><Column width="9rem"><Text text="SetURADtInd"/></Column><Column width="9rem"><Text text="HowFilledCd"/></Column><Column width="8rem"><Text text="Selectable"/></Column><Column width="7rem"><Text text="ID"/></Column><Column width="12rem"><Text text="LstUpdOprId"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{AwardDispStat}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{AwardDispStatDesc}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ReqStat}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ReqStatReas}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{DeriveStartDtInd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{SetURADtInd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{HowFilledCd}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{Selectable}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprId}" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                  <ScrollContainer visible="{= ${ui&gt;/bidActionTableKey} === 'SOURCE_NEXT_AWARD_DISPOSITIONS' }" width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="sourceNextAwardDispositionsTable" width="100%" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{/NextAvailableAwardDispositions}" growing="true" sticky="ColumnHeaders"><columns><Column width="10rem"><Text text="CurrentStatus"/></Column><Column width="10rem"><Text text="NextStatus"/></Column><Column width="9rem"><Text text="Selectable"/></Column><Column width="7rem"><Text text="ID"/></Column><Column width="12rem"><Text text="LstUpdOprId"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{CurrentStatus}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{NextStatus}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{Selectable}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ID}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{LstUpdOprId}" change=".onConfigurationChanged"/></cells></ColumnListItem></items></Table></ScrollContainer>
+                </VBox>
+              </IconTabFilter>
+
+<IconTabFilter key="emails" text="Manage Emails">
+  <VBox class="adminSectionPadding">
+    <MessageStrip text="Maintain the workbook-based email main configuration, symbolic recipient groups, and reusable text blocks. Runtime action-to-template triggering remains governed separately." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+    <IconTabBar id="emailConfigTabs" expandable="false" headerMode="Inline" applyContentPadding="false" selectedKey="{ui&gt;/emailConfigTableKey}" select=".onEmailConfigTableChange">
+      <items>
+        <IconTabFilter key="EMAIL_MAIN_CONFIG" text="Email Template Config">
+          <VBox>
+            <OverflowToolbar>
+              <Title text="Email Template Configuration" level="H3"/>
+              <SearchField width="18rem" placeholder="Search email configuration" liveChange=".onEmailConfigSearch"/>
+              <Label text="Sort By"/>
+              <Select width="12rem" selectedKey="{ui&gt;/emailConfigSortField}" items="{ path: 'ui&gt;/emailConfigSortOptions', templateShareable: false }" change=".onEmailConfigSortChange"><core:Item key="{ui&gt;key}" text="{ui&gt;text}"/></Select>
+              <Button icon="{= ${ui&gt;/emailConfigSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onEmailConfigSortDirection"/>
+              <ToolbarSpacer/>
+              <Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddEmailConfigRow"/>
+              <Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeleteEmailConfigRow"/>
+              <ToolbarSeparator/>
+              <unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv"><unified:customData><core:CustomData key="area" value="email"/></unified:customData></unified:FileUploader>
+              <Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="email"/></customData></Button>
+            </OverflowToolbar>
+            <MessageStrip text="Variation is optional and fully governed. Choose a Variation Factor first, then select a valid dependent Variation Value. Free-text variation values are not accepted. A blank factor is the default/fallback template for the Email Type." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+            <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true" class="adminConfigHorizontalScroll">
+              <Table fixedLayout="false" id="emailMainConfigTable" width="100%" class="adminTable adminConfigWideTable" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{path:'/EmailMainConfigurations', parameters: { $$updateGroupId: 'adminChanges' }}" growing="true" growingThreshold="100" sticky="ColumnHeaders">
+                <columns><Column width="8rem"><Text text="Email Type"/></Column><Column width="20rem"><Text text="Variation Factor"/></Column><Column width="16rem"><Text text="Variation Value"/></Column><Column width="16rem"><Text text="Description"/></Column><Column width="18rem"><Text text="To"/></Column><Column width="18rem"><Text text="CC"/></Column><Column width="14rem"><Text text="BCC"/></Column><Column width="14rem"><Text text="Response"/></Column><Column width="24rem"><Text text="Subject"/></Column><Column width="38rem"><Text text="Body"/></Column><Column width="10rem"><Text text="Attachment"/></Column><Column width="8rem"><Text text="Importance"/></Column><Column width="9rem"><Text text="Follow-Up Wait"/></Column><Column width="10rem"><Text text="Follow-Up On"/></Column><Column width="12rem"><Text text="Last Updated By"/></Column><Column width="13rem"><Text text="Last Updated At"/></Column><Column width="8rem"><Text text="Source ID"/></Column><Column width="7rem"><Text text="Enabled"/></Column><Column width="18rem"><Text text="UUID"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns>
+                <items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{emailType}" maxLength="20" change=".onConfigurationChanged"/><ComboBox editable="{ui&gt;/editMode}" selectedKey="{ path: 'variationFactor', formatter: '.formatEmailVariationFactorKey' }" width="100%" change=".onEmailVariationFactorChange" items="{ path: 'emailRef&gt;/variationFactorKeys', templateShareable: false }"><core:Item key="{emailRef&gt;key}" text="{emailRef&gt;text}"/></ComboBox><ComboBox editable="{= ${ui&gt;/editMode} &amp;&amp; ${variationFactor} !== '' }" value="{ path: 'variationFactor', formatter: '.formatEmailVariationValue' }" width="100%" loadItems=".onEmailVariationValueLoadItems" change=".onEmailVariationValueChange"><customData><core:CustomData key="emailVariationRole" value="value"/></customData></ComboBox><Input editable="{ui&gt;/editMode}" value="{emailDescription}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{emTo}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{ccRecipients}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{bccRecipients}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{responseRecipients}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{subject}" change=".onConfigurationChanged"/><TextArea editable="{ui&gt;/editMode}" value="{body}" rows="3" width="100%" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{attachmentCode}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{importance}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{followUpWait}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{followUpOn}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{sourceOperatorId}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{sourceUpdatedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{sourceId}" type="Number" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{enabled}" select=".onConfigurationChanged"/><Text text="{ID}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items>
+              </Table>
+            </ScrollContainer>
+          </VBox>
+        </IconTabFilter>
+        <IconTabFilter key="EMAIL_RECIPIENTS" text="Recipients">
+          <VBox>
+            <OverflowToolbar><Title text="Email Recipient Groups" level="H3"/><SearchField width="18rem" placeholder="Search recipients" liveChange=".onEmailConfigSearch"/><Label text="Sort By"/><Select width="12rem" selectedKey="{ui&gt;/emailConfigSortField}" items="{ path: 'ui&gt;/emailConfigSortOptions', templateShareable: false }" change=".onEmailConfigSortChange"><core:Item key="{ui&gt;key}" text="{ui&gt;text}"/></Select><Button icon="{= ${ui&gt;/emailConfigSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onEmailConfigSortDirection"/><ToolbarSpacer/><Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddEmailConfigRow"/><Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeleteEmailConfigRow"/><ToolbarSeparator/><unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv"><unified:customData><core:CustomData key="area" value="email"/></unified:customData></unified:FileUploader><Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="email"/></customData></Button></OverflowToolbar>
+            <Table fixedLayout="false" id="emailRecipientsTable" width="100%" class="adminTable" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{path:'/EmailRecipientGroups', parameters: { $$updateGroupId: 'adminChanges' }}" growing="true" sticky="ColumnHeaders"><columns><Column width="12rem"><Text text="Reference Name"/></Column><Column width="28rem"><Text text="Email Address"/></Column><Column width="7rem"><Text text="Enabled"/></Column><Column width="18rem"><Text text="UUID"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{symbolicName}" maxLength="40" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{emailAddress}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{enabled}" select=".onConfigurationChanged"/><Text text="{ID}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+          </VBox>
+        </IconTabFilter>
+        <IconTabFilter key="EMAIL_TEXT_BLOCKS" text="Text Blocks">
+          <VBox>
+            <OverflowToolbar><Title text="Reusable Email Text Blocks" level="H3"/><SearchField width="18rem" placeholder="Search text blocks" liveChange=".onEmailConfigSearch"/><Label text="Sort By"/><Select width="12rem" selectedKey="{ui&gt;/emailConfigSortField}" items="{ path: 'ui&gt;/emailConfigSortOptions', templateShareable: false }" change=".onEmailConfigSortChange"><core:Item key="{ui&gt;key}" text="{ui&gt;text}"/></Select><Button icon="{= ${ui&gt;/emailConfigSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onEmailConfigSortDirection"/><ToolbarSpacer/><Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddEmailConfigRow"/><Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeleteEmailConfigRow"/><ToolbarSeparator/><unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv"><unified:customData><core:CustomData key="area" value="email"/></unified:customData></unified:FileUploader><Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="email"/></customData></Button></OverflowToolbar>
+            <Table fixedLayout="false" id="emailTextBlocksTable" width="100%" class="adminTable" mode="{= ${ui&gt;/editMode} ? 'SingleSelectLeft' : 'None' }" items="{path:'/EmailTextBlocks', parameters: { $$updateGroupId: 'adminChanges' }}" growing="true" sticky="ColumnHeaders"><columns><Column width="12rem"><Text text="Symbolic Name"/></Column><Column width="64rem"><Text text="Symbolic Text"/></Column><Column width="7rem"><Text text="Enabled"/></Column><Column width="18rem"><Text text="UUID"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{symbolicName}" maxLength="40" change=".onConfigurationChanged"/><TextArea editable="{ui&gt;/editMode}" value="{symbolicText}" rows="3" width="100%" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{enabled}" select=".onConfigurationChanged"/><Text text="{ID}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+          </VBox>
+        </IconTabFilter>
+        <IconTabFilter key="EMAIL_ACTION_MAPPING" text="Action/Reason Mapping">
+          <VBox class="sapUiSmallMarginTop">
+            <MessageStrip text="Map each Action/Reason to an Email Type and communication mode. Review opens the editable preview; Automatic logs the rendered communication without a popup. SMTP delivery remains disabled." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+            <OverflowToolbar><Title text="Action/Reason Email Mapping" level="H3"/><SearchField width="18rem" placeholder="Search mappings" liveChange=".onEmailConfigSearch"/><Label text="Sort By"/><Select width="12rem" selectedKey="{ui>/emailConfigSortField}" items="{ path: 'ui>/emailConfigSortOptions', templateShareable: false }" change=".onEmailConfigSortChange"><core:Item key="{ui>key}" text="{ui>text}"/></Select><Button icon="{= ${ui>/emailConfigSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onEmailConfigSortDirection"/><ToolbarSpacer/><Button text="Refresh" icon="sap-icon://refresh" press=".onRefreshEmailLogs"/><ToolbarSeparator/><unified:FileUploader visible="{ui>/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv"><unified:customData><core:CustomData key="area" value="email"/></unified:customData></unified:FileUploader><Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="email"/></customData></Button></OverflowToolbar>
+            <Table fixedLayout="false" id="emailActionMappingTable" width="100%" class="adminTable" mode="None" items="{emailMapping>/rows}" growing="true" growingThreshold="100" sticky="ColumnHeaders">
+              <columns><Column width="16rem"><Text text="Action Name"/></Column><Column width="10rem"><Text text="Reason Code"/></Column><Column width="27rem"><Text text="Reason Description"/></Column><Column width="9rem"><Text text="Email Active"/></Column><Column width="22rem"><Text text="Email Type / Description"/></Column><Column width="18rem"><Text text="Communication Mode"/></Column><Column width="10rem"><Text text="Updated By"/></Column><Column width="14rem"><Text text="Updated At"/></Column></columns>
+              <items><ColumnListItem><cells><Text text="{emailMapping>ActionName}"/><Text text="{emailMapping>ActionRsn}"/><Text text="{emailMapping>ActionRsnDesc}"/><CheckBox enabled="{ui>/editMode}" selected="{emailMapping>EmailEnabled}" select=".onEmailMappingEnabledChange"/><Select enabled="{= ${ui>/editMode} &amp;&amp; ${emailMapping>EmailEnabled} }" selectedKey="{emailMapping>EmailType}" width="100%" change=".onEmailMappingFieldChange" items="{ path: 'emailRef>/emailTypes', templateShareable: false }"><customData><core:CustomData key="field" value="EmailType"/></customData><core:Item key="{emailRef>key}" text="{emailRef>text}"/></Select><Select enabled="{= ${ui>/editMode} &amp;&amp; ${emailMapping>EmailEnabled} }" selectedKey="{emailMapping>EmailMode}" width="100%" change=".onEmailMappingFieldChange" items="{ path: 'ui>/emailCommunicationModes', templateShareable: false }"><customData><core:CustomData key="field" value="EmailMode"/></customData><core:Item key="{ui>key}" text="{ui>text}"/></Select><Text text="{emailMapping>LstUpdOprID}"/><Text text="{path: 'emailMapping>LstUpdDt', formatter: '.formatDateTime'}"/></cells></ColumnListItem></items>
+            </Table>
+          </VBox>
+        </IconTabFilter>
+        <IconTabFilter key="EMAIL_VARIABLES" text="Variable Dictionary">
+          <VBox class="sapUiSmallMarginTop">
+            <MessageStrip text="Case-insensitive legacy template variables. In Edit mode, Resolver is selected from a governed semantic catalog (Bid, Employee, Position, Requisition, Posting, Award, Derived values, or Text Blocks); unsupported arbitrary entity access is not allowed. Unresolved variables can continue to use the visible Default Value." type="Information" showIcon="true" class="sapUiTinyMarginBottom"/>
+            <OverflowToolbar><Title text="Template Variable Dictionary" level="H3"/><SearchField width="18rem" placeholder="Search variables" liveChange=".onEmailConfigSearch"/><Label text="Sort By"/><Select width="12rem" selectedKey="{ui>/emailConfigSortField}" items="{ path: 'ui>/emailConfigSortOptions', templateShareable: false }" change=".onEmailConfigSortChange"><core:Item key="{ui>key}" text="{ui>text}"/></Select><Button icon="{= ${ui>/emailConfigSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onEmailConfigSortDirection"/><ToolbarSpacer/><Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="email"/></customData></Button></OverflowToolbar>
+            <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="emailVariablesTable" width="100%" class="adminTable adminConfigWideTable emailVariableTable" mode="None" items="{path:'/EmailTemplateVariables', parameters: { $$updateGroupId: 'adminChanges' }}" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="12rem"><Text text="Variable"/></Column><Column width="14rem"><Text text="Display Token"/></Column><Column width="20rem"><Text text="Aliases"/></Column><Column width="12rem"><Text text="Resolution Type"/></Column><Column width="28rem"><Text text="Resolver"/></Column><Column width="30rem"><Text text="Description"/></Column><Column width="25rem"><Text text="Default Value"/></Column><Column width="8rem"><Text text="Enabled"/></Column><Column width="15rem"><Text text="Modified At"/></Column></columns><items><ColumnListItem><cells><Text text="{canonicalName}"/><Text text="{displayToken}"/><Text text="{aliases}"/><ObjectStatus text="{resolutionType}" state="Information"/><VBox width="100%" alignItems="Stretch" class="emailResolverCell"><Text visible="{= !${ui>/editMode} }" wrapping="false" class="emailResolverReadOnly" text="{parts:[{path:'resolutionType'},{path:'resolverKey'},{path:'ui>/emailVariableResolverOptions'}], formatter:'.formatEmailVariableResolverDisplay'}" tooltip="{parts:[{path:'resolutionType'},{path:'resolverKey'},{path:'ui>/emailVariableResolverOptions'}], formatter:'.formatEmailVariableResolverDisplay'}"/><ComboBox visible="{ui>/editMode}" width="100%" class="emailResolverCombo" placeholder="Select resolver" showSecondaryValues="true" filterSecondaryValues="true" selectedKey="{parts:[{path:'resolutionType'},{path:'resolverKey'}], formatter:'.formatEmailVariableResolverSelection'}" selectionChange=".onEmailVariableResolverChange" tooltip="{parts:[{path:'resolutionType'},{path:'resolverKey'},{path:'ui>/emailVariableResolverOptions'}], formatter:'.formatEmailVariableResolverDisplay'}" items="{ path: 'ui>/emailVariableResolverOptions', templateShareable: false }"><core:ListItem key="{ui>key}" text="{ui>text}" additionalText="{ui>resolverKey}"/></ComboBox></VBox><Text text="{description}"/><Input editable="{ui>/editMode}" value="{defaultValue}" change=".onConfigurationChanged"/><CheckBox enabled="{ui>/editMode}" selected="{enabled}" select=".onConfigurationChanged"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}"/></cells></ColumnListItem></items></Table></ScrollContainer>
+          </VBox>
+        </IconTabFilter>
+        <IconTabFilter key="EMAIL_LOGS" text="Email Log">
+          <VBox class="sapUiSmallMarginTop">
+            <MessageStrip text="Review-only communication log. Bid actions create entries only when an enabled Action/Reason mapping exists and the user confirms Log Email. No email delivery is performed." type="Warning" showIcon="true" class="sapUiTinyMarginBottom"/>
+            <OverflowToolbar><Title text="Email Communication Log" level="H3"/><SearchField width="18rem" placeholder="Search email log" liveChange=".onEmailConfigSearch"/><Label text="Sort By"/><Select width="12rem" selectedKey="{ui>/emailConfigSortField}" items="{ path: 'ui>/emailConfigSortOptions', templateShareable: false }" change=".onEmailConfigSortChange"><core:Item key="{ui>key}" text="{ui>text}"/></Select><Button icon="{= ${ui>/emailConfigSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onEmailConfigSortDirection"/><ToolbarSpacer/><Button text="Refresh" icon="sap-icon://refresh" press=".onRefreshEmailLogs"/><Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="email"/></customData></Button></OverflowToolbar>
+            <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true"><Table fixedLayout="false" id="emailLogsTable" width="100%" class="adminTable adminConfigWideTable" mode="None" items="{path:'/EmailLogs'}" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="14rem"><Text text="Logged At"/></Column><Column width="12rem"><Text text="Logged By"/></Column><Column width="10rem"><Text text="Status"/></Column><Column width="10rem"><Text text="Email Type"/></Column><Column width="12rem"><Text text="Bid Event"/></Column><Column width="8rem"><Text text="Action"/></Column><Column width="9rem"><Text text="Reason ID"/></Column><Column width="12rem"><Text text="Reason Code"/></Column><Column width="24rem"><Text text="Reason Description"/></Column><Column width="24rem"><Text text="To"/></Column><Column width="24rem"><Text text="CC"/></Column><Column width="24rem"><Text text="BCC"/></Column><Column width="28rem"><Text text="Subject"/></Column><Column width="40rem"><Text text="Body"/></Column><Column width="18rem"><Text text="UUID"/></Column></columns><items><ColumnListItem><cells><Text text="{loggedAt}"/><Text text="{loggedBy}"/><ObjectStatus text="{status}" state="Information"/><Text text="{templateCode}"/><Text text="{bidEventId}"/><Text text="{actionType}"/><Text text="{actionReasonId}"/><Text text="{actionReasonCode}"/><Text text="{actionReasonDescription}"/><Text text="{toRecipients}"/><Text text="{ccRecipients}"/><Text text="{bccRecipients}"/><Text text="{subject}"/><Text text="{body}" maxLines="3"/><Text text="{ID}"/></cells></ColumnListItem></items></Table></ScrollContainer>
+          </VBox>
+        </IconTabFilter>
+      </items>
+    </IconTabBar>
+  </VBox>
+</IconTabFilter><IconTabFilter key="runs" text="Processing Runs">
+                <VBox class="adminSectionPadding">
+                  <OverflowToolbar>
+                    <Title text="Run Priority Processing" level="H3"/>
+                    <Label text="Posting ID (optional)" labelFor="runPostingId"/>
+                    <Input id="runPostingId" value="{ui&gt;/runPostingId}" placeholder="Blank = all expired active Postings" width="18rem"/>
+                    <Label text="Scenario" labelFor="runScenario"/>
+                    <Select id="runScenario" selectedKey="{ui&gt;/runScenario}" width="9rem">
+                      <core:Item key="" text="From Posting"/>
+                      <core:Item key="IBEW" text="IBEW"/>
+                      <core:Item key="ESC" text="ESC"/>
+                      <core:Item key="TRANSFER" text="Transfer"/>
+                    </Select>
+                    <CheckBox id="forceReprocess" text="Force approved rerun" selected="{ui&gt;/forceReprocess}"/>
+                    <CheckBox id="simulationMode" text="Simulation - no database updates" selected="{ui&gt;/simulationMode}" select=".onSimulationModeSelect"/>
+                    <Label text="Rule Version" labelFor="simulationRuleSource"/>
+                    <Select id="simulationRuleSource" width="30rem" enabled="{ui&gt;/simulationMode}" selectedKey="{ui&gt;/selectedRuleArchiveKey}" items="{ path: 'ui&gt;/ruleSourceOptions', templateShareable: false }" tooltip="Simulation only: choose current active rules or a committed Rule Set archive">
+                      <core:Item key="{ui&gt;key}" text="{ui&gt;text}"/>
+                    </Select>
+                    <Button text="Run" icon="sap-icon://play" type="Emphasized" press=".onRunPriorityProcessing"/>
+                    <ToolbarSpacer/>
+                    <Button text="Refresh" icon="sap-icon://refresh" press=".onRefreshRuns"/>
+                  </OverflowToolbar>
+                  <MessageStrip text="Leave Posting ID blank to process every Active Posting whose close date/time has passed. The program closes all eligible Postings first, then snapshots Employees and assigns Bid priorities. Simulation performs the same evaluation without updating the database and can use either the current active Union Rules or a previously committed archive." type="Warning" showIcon="true" class="sapUiTinyMarginTop sapUiTinyMarginBottom"/>
+                  <VBox visible="{= ${ui&gt;/simulationResults}.length &gt; 0 }" class="sapUiTinyMarginTop sapUiTinyMarginBottom">
+                    <Title text="Latest Simulation Results" level="H4"/>
+                    <Table fixedLayout="false" id="simulationResultsTable" growing="true" growingThreshold="50" sticky="ColumnHeaders" items="{ui&gt;/simulationResults}">
+                      <columns>
+                        <Column width="10rem"><Text text="Posting"/></Column>
+                        <Column width="9rem"><Text text="Scenario"/></Column>
+                        <Column width="20rem"><Text text="Rule Version"/></Column>
+                        <Column width="10rem"><Text text="Result"/></Column>
+                        <Column width="6rem"><Text text="Bids"/></Column>
+                        <Column width="7rem"><Text text="Matched"/></Column>
+                        <Column width="7rem"><Text text="No Match"/></Column>
+                        <Column width="6rem"><Text text="Errors"/></Column>
+                        <Column><Text text="Message"/></Column>
+                      </columns>
+                      <items>
+                        <ColumnListItem>
+                          <cells>
+                            <Text text="{ui&gt;postingId}"/>
+                            <Text text="{ui&gt;scenario}"/>
+                            <Text text="{ui&gt;ruleArchiveLabel}" maxLines="2"/>
+                            <ObjectStatus text="{ui&gt;status}"/>
+                            <Text text="{ui&gt;totalBids}"/>
+                            <Text text="{ui&gt;matchedBids}"/>
+                            <Text text="{ui&gt;unmatchedBids}"/>
+                            <Text text="{ui&gt;errorBids}"/>
+                            <Text text="{ui&gt;message}" maxLines="2"/>
+                          </cells>
+                        </ColumnListItem>
+                      </items>
+                    </Table>
+                  </VBox>
+                  <VBox visible="{= ${ui&gt;/simulationEvaluations}.length &gt; 0 }" class="sapUiSmallMarginTop sapUiTinyMarginBottom">
+                    <Title text="Latest Simulation Evaluations" level="H4"/>
+                    <ScrollContainer horizontal="true" vertical="false" width="100%" focusable="true">
+                      <Table fixedLayout="false" id="simulationEvaluationsTable" width="100%" growing="true" growingThreshold="100" sticky="ColumnHeaders" items="{ui&gt;/simulationEvaluations}">
+                        <columns>
+                          <Column width="9rem"><Text text="Posting"/></Column>
+                          <Column width="11rem"><Text text="Bid"/></Column>
+                          <Column width="9rem"><Text text="Employee"/></Column>
+                          <Column width="8rem"><Text text="Scenario"/></Column>
+                          <Column width="7rem"><Text text="A-Rights"/></Column>
+                          <Column width="9rem"><Text text="Employee Status"/></Column>
+                          <Column width="10rem"><Text text="Employee Union"/></Column>
+                          <Column width="9rem"><Text text="Employee FT/PT"/></Column>
+                          <Column width="10rem"><Text text="Hourly/Salary"/></Column>
+                          <Column width="11rem"><Text text="Personnel Subarea"/></Column>
+                          <Column width="9rem"><Text text="Result"/></Column>
+                          <Column width="7rem"><Text text="Priority"/></Column>
+                          <Column width="8rem"><Text text="Rule Order"/></Column>
+                          <Column width="18rem"><Text text="Matched Rule"/></Column>
+                          <Column width="18rem"><Text text="Error"/></Column>
+                        </columns>
+                        <items>
+                          <ColumnListItem>
+                            <cells>
+                              <Text text="{ui&gt;postingId}"/>
+                              <Text text="{ui&gt;bidId}"/>
+                              <Text text="{ui&gt;employeeId}"/>
+                              <Text text="{ui&gt;scenario}"/>
+                              <ObjectStatus text="{= ${ui&gt;aRightsClaimed} ? 'Claimed' : 'Not claimed' }"/>
+                              <Text text="{ui&gt;employeeStatus}"/>
+                              <Text text="{ui&gt;employeeUnion}"/>
+                              <Text text="{ui&gt;employeeFullTimePartTime}"/>
+                              <Text text="{ui&gt;employeeHourlySalaried}"/>
+                              <Text text="{ui&gt;employeePersonnelSubArea}"/>
+                              <ObjectStatus text="{ui&gt;status}"/>
+                              <Text text="{ui&gt;priority}"/>
+                              <Text text="{ui&gt;matchedRuleSequence}"/>
+                              <Text text="{ui&gt;matchedRuleDescription}" maxLines="2"/>
+                              <Text text="{ui&gt;error}" maxLines="2"/>
+                            </cells>
+                          </ColumnListItem>
+                        </items>
+                      </Table>
+                    </ScrollContainer>
+                  </VBox>
+                  <Panel id="awardProcessingPanel" headerText="Award Report-Date Processing" expandable="true" expanded="true" class="sapUiSmallMarginTop sapUiTinyMarginBottom">
+                    <content>
+                      <VBox>
+                        <OverflowToolbar>
+                          <Title text="Run Award Fill Processing" level="H4"/>
+                          <Label text="As Of Date" labelFor="awardProcessingAsOfDate"/>
+                          <DatePicker id="awardProcessingAsOfDate" value="{ui&gt;/awardAsOfDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" width="11rem"/>
+                          <Label text="Max Awards" labelFor="awardProcessingMaxAwards"/>
+                          <Input id="awardProcessingMaxAwards" value="{ui&gt;/awardMaxAwards}" type="Number" width="7rem"/>
+                          <CheckBox id="awardProcessingSimulation" text="Simulation - no database updates" selected="{ui&gt;/awardSimulationMode}"/>
+                          <Button text="Run Award Processing" icon="sap-icon://play" type="Emphasized" press=".onRunAwardProcessing"/>
+                        </OverflowToolbar>
+                        <MessageStrip
+                          text="This is a separate externally triggerable process from Priority Processing. It finds active Award Offers whose Report Date is on or before the As Of Date, changes productive rows to AwardFilled, and only then triggers the Employee Central I0274 update. Simulation identifies the same population without database updates or EC calls."
+                          type="Information"
+                          showIcon="true"
+                          class="sapUiTinyMarginTop sapUiTinyMarginBottom"/>
+                        <VBox visible="{= ${ui&gt;/awardProcessingResults}.length &gt; 0 }" class="sapUiTinyMarginTop">
+                          <Title text="Latest Award Processing Results" level="H5"/>
+                          <Table fixedLayout="false" id="awardProcessingResultsTable" width="100%" growing="true" growingThreshold="50" sticky="ColumnHeaders" items="{ui&gt;/awardProcessingResults}">
+                            <columns>
+                              <Column><Text text="Award"/></Column>
+                              <Column><Text text="Bid"/></Column>
+                              <Column><Text text="Report Date"/></Column>
+                              <Column><Text text="Result"/></Column>
+                              <Column><Text text="EC Status"/></Column>
+                              <Column><Text text="Correlation ID"/></Column>
+                              <Column><Text text="Message"/></Column>
+                            </columns>
+                            <items>
+                              <ColumnListItem>
+                                <cells>
+                                  <Text text="{ui&gt;awardId}"/>
+                                  <Text text="{ui&gt;bidId}"/>
+                                  <Text text="{ui&gt;reportDate}"/>
+                                  <ObjectStatus text="{ui&gt;status}"/>
+                                  <ObjectStatus text="{ui&gt;ecStatus}"/>
+                                  <Text text="{ui&gt;correlationId}" maxLines="2"/>
+                                  <Text text="{ui&gt;message}" maxLines="2"/>
+                                </cells>
+                              </ColumnListItem>
+                            </items>
+                          </Table>
+                        </VBox>
+                      </VBox>
+                    </content>
+                  </Panel>
+
+                  <Title text="Runs" level="H4" class="sapUiTinyMarginTop"/>
+                  <Table fixedLayout="false" id="runsTable" growing="true" growingThreshold="20" sticky="ColumnHeaders" items="{/BidPriorityRuns}">
+                    <columns>
+                      <Column width="12rem"><Text text="Run ID"/></Column>
+                      <Column width="9rem"><Text text="Posting"/></Column>
+                      <Column width="8rem"><Text text="Scenario"/></Column>
+                      <Column width="11rem"><Text text="Status"/></Column>
+                      <Column width="6rem"><Text text="Total"/></Column>
+                      <Column width="7rem"><Text text="Matched"/></Column>
+                      <Column width="7rem"><Text text="No Match"/></Column>
+                      <Column width="6rem"><Text text="Errors"/></Column>
+                      <Column width="12rem"><Text text="Completed At"/></Column>
+                      <Column><Text text="Message"/></Column>
+                    </columns>
+                    <items>
+                      <ColumnListItem type="Active" press=".onRunSelected">
+                        <cells>
+                          <Text text="{runId}"/>
+                          <Text text="{postingId}"/>
+                          <Text text="{scenario}"/>
+                          <ObjectStatus text="{status}"/>
+                          <Text text="{totalBids}"/>
+                          <Text text="{matchedBids}"/>
+                          <Text text="{unmatchedBids}"/>
+                          <Text text="{errorBids}"/>
+                          <Text text="{completedAt}"/>
+                          <Text text="{message}" maxLines="2"/>
+                        </cells>
+                      </ColumnListItem>
+                    </items>
+                  </Table>
+                  <Title text="Evaluations for Selected Run" level="H4" class="sapUiSmallMarginTop"/>
+                  <Table fixedLayout="false" id="evaluationsTable" growing="true" growingThreshold="20" sticky="ColumnHeaders" items="{/BidPriorityEvaluations}">
+                    <columns>
+                      <Column width="10rem"><Text text="Bid"/></Column>
+                      <Column width="8rem"><Text text="Scenario"/></Column>
+                      <Column width="9rem"><Text text="Status"/></Column>
+                      <Column width="7rem"><Text text="Priority"/></Column>
+                      <Column width="7rem"><Text text="Rule Order"/></Column>
+                      <Column width="20rem"><Text text="Matched Rule"/></Column>
+                      <Column><Text text="Error"/></Column>
+                    </columns>
+                    <items>
+                      <ColumnListItem>
+                        <cells>
+                          <Text text="{bid_ID}"/>
+                          <Text text="{scenario}"/>
+                          <ObjectStatus text="{status}"/>
+                          <Text text="{assignedPriority}"/>
+                          <Text text="{matchedRuleSequence}"/>
+                          <Text text="{matchedRuleDescription}" maxLines="2"/>
+                          <Text text="{errorMessage}" maxLines="2"/>
+                        </cells>
+                      </ColumnListItem>
+                    </items>
+                  </Table>
+                </VBox>
+              </IconTabFilter>
+              <IconTabFilter key="testData" text="View Data">
+  <VBox class="adminSectionPadding">
+    <OverflowToolbar>
+      <Title text="Core Test Data" level="H3"/>
+      <Label text="Table" labelFor="testDataTableSelect"/>
+      <Select id="testDataTableSelect" selectedKey="{ui&gt;/testDataTableKey}" change=".onTestDataTableChange" width="16rem">
+        <core:Item key="TEST_EMPLOYEES" text="Employees"/>
+        <core:Item key="TEST_POSITIONS" text="Positions"/>
+        <core:Item key="TEST_REQUISITIONS" text="Requisitions"/>
+        <core:Item key="TEST_POSTINGS" text="Postings"/>
+        <core:Item key="TEST_POSTING_REQUISITIONS" text="Posting-Requisition Links"/>
+        <core:Item key="TEST_BIDS" text="Bid Submissions"/>
+      </Select>
+      <SearchField width="16rem" placeholder="Search selected table" liveChange=".onTestDataSearch"/>
+      <Label text="Sort By" labelFor="testDataSortSelect"/>
+      <Select id="testDataSortSelect" width="12rem" selectedKey="{ui&gt;/testDataSortField}" items="{ path: 'ui&gt;/testDataSortOptions', templateShareable: false }" change=".onTestDataSortChange">
+        <core:Item key="{ui&gt;key}" text="{ui&gt;text}"/>
+      </Select>
+      <Button icon="{= ${ui&gt;/testDataSortDescending} ? 'sap-icon://sort-descending' : 'sap-icon://sort-ascending' }" tooltip="Reverse sort direction" press=".onTestDataSortDirection"/>
+      <ToolbarSpacer/>
+      <Button visible="{ui&gt;/editMode}" text="Add" icon="sap-icon://add" type="Emphasized" press=".onAddTestDataRow"/>
+      <Button visible="{ui&gt;/editMode}" text="Duplicate" icon="sap-icon://duplicate" press=".onDuplicateTestDataRows" tooltip="Duplicate all selected test-data rows with safe generated keys"/>
+      <Button visible="{ui&gt;/editMode}" text="Delete" icon="sap-icon://delete" press=".onDeleteTestDataRow"/>
+      <ToolbarSeparator/>
+      <unified:FileUploader visible="{ui&gt;/editMode}" buttonOnly="true" buttonText="Import CSV" icon="sap-icon://upload" fileType="csv,CSV" sameFilenameAllowed="true" change=".onImportAdminCsv">
+        <unified:customData><core:CustomData key="area" value="testData"/></unified:customData>
+      </unified:FileUploader>
+      <Button text="Export CSV" icon="sap-icon://download" press=".onExportAdminCsv"><customData><core:CustomData key="area" value="testData"/></customData></Button>
+    </OverflowToolbar>
+    <MessageStrip text="This workspace is intended for non-production test data. CSV import uses Merge Rows only so related records are not deleted accidentally." type="Warning" showIcon="true" class="sapUiTinyMarginBottom"/>
+    <ScrollContainer width="100%" horizontal="true" vertical="false" focusable="true" class="adminConfigHorizontalScroll">
+      <VBox width="680rem">
+        <Table fixedLayout="false" id="testEmployeesTable" width="100%" class="adminTable adminConfigWideTable" visible="{= ${ui&gt;/testDataTableKey} === 'TEST_EMPLOYEES' }" mode="{= ${ui&gt;/editMode} ? 'MultiSelect' : 'None' }" items="{path:'/Employees', parameters: { $$updateGroupId: 'adminChanges' } }" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="10rem"><Text text="Employee ID"/></Column><Column width="9rem"><Text text="LAN ID"/></Column><Column width="10rem"><Text text="First Name"/></Column><Column width="10rem"><Text text="Last Name"/></Column><Column width="11rem"><Text text="Preferred Name"/></Column><Column width="16rem"><Text text="Work Email"/></Column><Column width="16rem"><Text text="Personal Email"/></Column><Column width="9rem"><Text text="Status"/></Column><Column width="12rem"><Text text="Event Reason"/></Column><Column width="11rem"><Text text="Employment Type"/></Column><Column width="9rem"><Text text="Class"/></Column><Column width="10rem"><Text text="Company"/></Column><Column width="12rem"><Text text="Business Unit"/></Column><Column width="10rem"><Text text="Division"/></Column><Column width="13rem"><Text text="Department"/></Column><Column width="10rem"><Text text="Location"/></Column><Column width="10rem"><Text text="Headquarter"/></Column><Column width="10rem"><Text text="Cost Center"/></Column><Column width="10rem"><Text text="Supervisor"/></Column><Column width="12rem"><Text text="Current Position"/></Column><Column width="12rem"><Text text="Employee Job Code"/></Column><Column width="12rem"><Text text="Labor Agreement"/></Column><Column width="10rem"><Text text="Personnel Area"/></Column><Column width="11rem"><Text text="Personnel Subarea"/></Column><Column width="11rem"><Text text="Promo/Demo Area"/></Column><Column width="10rem"><Text text="Pay Scale Area"/></Column><Column width="10rem"><Text text="Pay Scale Type"/></Column><Column width="10rem"><Text text="Pay Scale Group"/></Column><Column width="10rem"><Text text="Pay Scale Level"/></Column><Column width="10rem"><Text text="Current Shift"/></Column><Column width="14rem"><Text text="Work Schedule"/></Column><Column width="9rem"><Text text="Weekly Hours"/></Column><Column width="10rem"><Text text="Hire Date"/></Column><Column width="11rem"><Text text="Original Hire Date"/></Column><Column width="12rem"><Text text="Adjusted Service Date"/></Column><Column width="8rem"><Text text="ESC Gold Circle"/></Column><Column width="10rem"><Text text="Career Stage"/></Column><Column width="8rem"><Text text="Probation"/></Column><Column width="10rem"><Text text="Disciplinary Restriction"/></Column><Column width="11rem"><Text text="Restriction Date"/></Column><Column width="12rem"><Text text="Recall/Layoff Status"/></Column><Column width="12rem"><Text text="Rehire Eligibility"/></Column><Column width="13rem"><Text text="Qualification Profile"/></Column><Column width="18rem"><Text text="Certification Flags"/></Column><Column width="18rem"><Text text="License Expirations"/></Column><Column width="10rem"><Text text="Medical Clearance"/></Column><Column width="12rem"><Text text="Previous Award Date"/></Column><Column width="8rem"><Text text="Top of Rate"/></Column><Column width="11rem"><Text text="Top of Rate Date"/></Column><Column width="10rem"><Text text="Tie Break Code"/></Column><Column width="10rem"><Text text="Union"/></Column><Column width="10rem"><Text text="Bid Unit"/></Column><Column width="7rem"><Text text="A-Rights"/></Column><Column width="7rem"><Text text="Deleted"/></Column><Column width="10rem"><Text text="Deleted At"/></Column><Column width="11rem"><Text text="Deleted By"/></Column><Column width="13rem"><Text text="Created At"/></Column><Column width="12rem"><Text text="Created By"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{employeeId}" maxLength="20" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{lanId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{legalFirstName}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{legalLastName}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{preferredName}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{workEmail}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{personalEmail}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{employeeStatus}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{employeeEventReason}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{employmentType}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{employeeClass}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{company}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{businessUnit}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{division}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{department}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{location_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{headquarter_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{costCenter}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{supervisor_employeeId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{currentPosition_positionId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{currentJobCode_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{laborAgreementDept}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{personnelArea}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{personnelSubArea}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{promoDemoArea}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleArea}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleType}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleGroup}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleLevel}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{currentShift}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{currentWorkSchedule}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{standardWeeklyHours}" type="Number" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{hireDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{originalHireDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{adjustedServiceDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{escGoldCircle}" select=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{careerStage}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{probationStatus}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{disciplinaryRestrictionFlag}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{disciplinaryRestrictionDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{recallLayoffStatus}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{rehireEligibility}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{qualificationProfileId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{requiredCertificationFlags}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{licenseExpirationDates}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{medicalFitnessClearanceFlag}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{previousBidAwardDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{topOfRateIndicator}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{topOfRateDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{tieBreakCode}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{union_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{bidUnit_code}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{aRights}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isDeleted}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{deletedAt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{deletedBy}" change=".onConfigurationChanged"/><Text text="{path: 'createdAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{createdBy}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+        <Table fixedLayout="false" id="testPositionsTable" width="100%" class="adminTable adminConfigWideTable" visible="{= ${ui&gt;/testDataTableKey} === 'TEST_POSITIONS' }" mode="{= ${ui&gt;/editMode} ? 'MultiSelect' : 'None' }" items="{path:'/Positions', parameters: { $$updateGroupId: 'adminChanges' } }" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="11rem"><Text text="Position ID"/></Column><Column width="18rem"><Text text="Position Title"/></Column><Column width="18rem"><Text text="Posting Description"/></Column><Column width="18rem"><Text text="Desired Qualifications"/></Column><Column width="8rem"><Text text="Status"/></Column><Column width="10rem"><Text text="Effective Start"/></Column><Column width="10rem"><Text text="Target Fill"/></Column><Column width="10rem"><Text text="Job Code"/></Column><Column width="9rem"><Text text="Gas Pool Drug Test"/></Column><Column width="8rem"><Text text="FR Clothing"/></Column><Column width="8rem"><Text text="Field Facing"/></Column><Column width="9rem"><Text text="Transmission Line"/></Column><Column width="8rem"><Text text="Class A License"/></Column><Column width="11rem"><Text text="Job Family"/></Column><Column width="11rem"><Text text="Job Subfamily"/></Column><Column width="10rem"><Text text="Pay Scale Area"/></Column><Column width="10rem"><Text text="Pay Scale Type"/></Column><Column width="10rem"><Text text="Pay Scale Group"/></Column><Column width="10rem"><Text text="Pay Scale Level"/></Column><Column width="10rem"><Text text="Hourly Rate Min"/></Column><Column width="10rem"><Text text="Hourly Rate Max"/></Column><Column width="10rem"><Text text="Company"/></Column><Column width="12rem"><Text text="Business Unit"/></Column><Column width="10rem"><Text text="Division"/></Column><Column width="13rem"><Text text="Department"/></Column><Column width="10rem"><Text text="Location"/></Column><Column width="10rem"><Text text="Headquarter"/></Column><Column width="11rem"><Text text="Promo/Demo Area"/></Column><Column width="7rem"><Text text="NERC"/></Column><Column width="10rem"><Text text="Cost Center"/></Column><Column width="10rem"><Text text="Manager"/></Column><Column width="10rem"><Text text="Union"/></Column><Column width="14rem"><Text text="Work Schedule"/></Column><Column width="12rem"><Text text="Regular/Temporary"/></Column><Column width="8rem"><Text text="FT/PT"/></Column><Column width="10rem"><Text text="Incumbent"/></Column><Column width="10rem"><Text text="Career Stage"/></Column><Column width="7rem"><Text text="Deleted"/></Column><Column width="10rem"><Text text="Deleted At"/></Column><Column width="11rem"><Text text="Deleted By"/></Column><Column width="13rem"><Text text="Created At"/></Column><Column width="12rem"><Text text="Created By"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Input editable="{ui&gt;/editMode}" value="{positionId}" maxLength="40" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{positionTitle}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{postingDescription}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{desiredQualifications}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{status}" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{effectiveStartDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{targetFillDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{jobCode_code}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{gasPoolDrugTest}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{frClothing}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{fieldFacing}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{transmissionLine}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{classALicense}" select=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{jobFamily}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{jobSubFamily}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleArea}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleType}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleGroup}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{payScaleLevel}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{hourlyRateMin}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{hourlyRateMax}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{company}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{businessUnit}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{division}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{department}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{location_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{headquarter_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{promoDemoArea}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{nerc}" select=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{costCenter}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{manager_employeeId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{union_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{workSchedule}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{regularTemporary}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{fullTimePartTime}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{incumbent_employeeId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{careerStage}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isDeleted}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{deletedAt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{deletedBy}" change=".onConfigurationChanged"/><Text text="{path: 'createdAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{createdBy}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+        <Table fixedLayout="false" id="testRequisitionsTable" width="100%" class="adminTable adminConfigWideTable" visible="{= ${ui&gt;/testDataTableKey} === 'TEST_REQUISITIONS' }" mode="{= ${ui&gt;/editMode} ? 'MultiSelect' : 'None' }" items="{path:'/Requisitions', parameters: { $$updateGroupId: 'adminChanges' } }" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="18rem"><Text text="UUID"/></Column><Column width="12rem"><Text text="Requisition ID"/></Column><Column width="9rem"><Text text="Status"/></Column><Column width="10rem"><Text text="Approval Status"/></Column><Column width="12rem"><Text text="Reason"/></Column><Column width="12rem"><Text text="Vacancy Reason"/></Column><Column width="10rem"><Text text="Job Code"/></Column><Column width="11rem"><Text text="Hiring Leader"/></Column><Column width="12rem"><Text text="Labor Agreement"/></Column><Column width="8rem"><Text text="Class A License"/></Column><Column width="9rem"><Text text="Gas Pool Drug Test"/></Column><Column width="11rem"><Text text="Promo/Demo Area"/></Column><Column width="18rem"><Text text="Posting Description"/></Column><Column width="18rem"><Text text="Desired Qualifications"/></Column><Column width="16rem"><Text text="Requirements"/></Column><Column width="14rem"><Text text="Work Schedule"/></Column><Column width="9rem"><Text text="Bid Code"/></Column><Column width="13rem"><Text text="Point of Assembly"/></Column><Column width="12rem"><Text text="Driver/Vehicle Ratio"/></Column><Column width="13rem"><Text text="Staffing Consultant"/></Column><Column width="11rem"><Text text="Approved By"/></Column><Column width="13rem"><Text text="Submitted At"/></Column><Column width="13rem"><Text text="Approved At"/></Column><Column width="13rem"><Text text="Rejected At"/></Column><Column width="18rem"><Text text="Approval Comments"/></Column><Column width="12rem"><Text text="Primary Position"/></Column><Column width="10rem"><Text text="Req Status Code"/></Column><Column width="12rem"><Text text="Req Status Reason"/></Column><Column width="12rem"><Text text="Award Disposition"/></Column><Column width="14rem"><Text text="Contract Section"/></Column><Column width="10rem"><Text text="How Filled"/></Column><Column width="18rem"><Text text="Other Agreement"/></Column><Column width="7rem"><Text text="Deleted"/></Column><Column width="10rem"><Text text="Deleted At"/></Column><Column width="11rem"><Text text="Deleted By"/></Column><Column width="13rem"><Text text="Created At"/></Column><Column width="12rem"><Text text="Created By"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Text text="{ID}" wrapping="false"/><Input editable="{ui&gt;/editMode}" value="{requisitionId}" maxLength="30" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{status}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{approvalStatus}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{reason}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{reasonForVacancy_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{jobCode_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{hiringLeader_employeeId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{laborAgreementDept}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{classALicense}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{gasPoolDrugTest}" select=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{promoDemoArea}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{postingDescription}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{desiredQualifications}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{requirements}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{workSchedule}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{bidCode}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{pointOfAssembly}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{overDriverVehicleRatio}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{staffingConsultant_employeeId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{approvedBy_employeeId}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{submittedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{approvedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{rejectedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{approvalComments}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{primaryPosition_positionId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{requisitionStatusCode}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{requisitionStatusReasonCode}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{awardDispositionStatus}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{contractSection}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{howFilled}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{otherAgreement}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isDeleted}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{deletedAt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{deletedBy}" change=".onConfigurationChanged"/><Text text="{path: 'createdAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{createdBy}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+        <Table fixedLayout="false" id="testPostingsTable" width="100%" class="adminTable adminConfigWideTable" visible="{= ${ui&gt;/testDataTableKey} === 'TEST_POSTINGS' }" mode="{= ${ui&gt;/editMode} ? 'MultiSelect' : 'None' }" items="{path:'/Postings', parameters: { $$updateGroupId: 'adminChanges' } }" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="18rem"><Text text="UUID"/></Column><Column width="12rem"><Text text="Posting ID"/></Column><Column width="9rem"><Text text="Status"/></Column><Column width="18rem"><Text text="Primary Requisition UUID"/></Column><Column width="10rem"><Text text="Begin Date"/></Column><Column width="10rem"><Text text="End Date"/></Column><Column width="13rem"><Text text="Open Date/Time"/></Column><Column width="13rem"><Text text="Close Date/Time"/></Column><Column width="13rem"><Text text="Status Date"/></Column><Column width="12rem"><Text text="Posting Job Code"/></Column><Column width="12rem"><Text text="Labor Agreement"/></Column><Column width="18rem"><Text text="Posting Description"/></Column><Column width="18rem"><Text text="Qualifications Summary"/></Column><Column width="11rem"><Text text="Priority Scenario"/></Column><Column width="13rem"><Text text="Priority Processed"/></Column><Column width="7rem"><Text text="Deleted"/></Column><Column width="10rem"><Text text="Deleted At"/></Column><Column width="11rem"><Text text="Deleted By"/></Column><Column width="13rem"><Text text="Created At"/></Column><Column width="12rem"><Text text="Created By"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Text text="{ID}" wrapping="false"/><Input editable="{ui&gt;/editMode}" value="{postingId}" maxLength="30" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{status}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{requisition_ID}" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{beginDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{endDate}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{postingOpenDateTime}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{postingCloseDateTime}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{statusDate}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{jobCode_code}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{laborAgreementDept}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{postingDescription}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{qualificationsSummary}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{priorityScenario}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{priorityProcessedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isDeleted}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{deletedAt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{deletedBy}" change=".onConfigurationChanged"/><Text text="{path: 'createdAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{createdBy}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+        <Table fixedLayout="false" id="testPostingLinksTable" width="100%" class="adminTable adminConfigWideTable" visible="{= ${ui&gt;/testDataTableKey} === 'TEST_POSTING_REQUISITIONS' }" mode="{= ${ui&gt;/editMode} ? 'MultiSelect' : 'None' }" items="{path:'/PostingRequisitions', parameters: { $$updateGroupId: 'adminChanges' } }" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="18rem"><Text text="Link UUID"/></Column><Column width="18rem"><Text text="Posting UUID"/></Column><Column width="18rem"><Text text="Requisition UUID"/></Column><Column width="7rem"><Text text="Primary"/></Column><Column width="7rem"><Text text="Deleted"/></Column><Column width="10rem"><Text text="Deleted At"/></Column><Column width="11rem"><Text text="Deleted By"/></Column><Column width="13rem"><Text text="Created At"/></Column><Column width="12rem"><Text text="Created By"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Text text="{ID}" wrapping="false"/><Input editable="{ui&gt;/editMode}" value="{posting_ID}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{requisition_ID}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isPrimary}" select=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isDeleted}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{deletedAt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{deletedBy}" change=".onConfigurationChanged"/><Text text="{path: 'createdAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{createdBy}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+        <Table fixedLayout="false" id="testBidsTable" width="100%" class="adminTable adminConfigWideTable" visible="{= ${ui&gt;/testDataTableKey} === 'TEST_BIDS' }" mode="{= ${ui&gt;/editMode} ? 'MultiSelect' : 'None' }" items="{path:'/BidSubmissions', parameters: { $$updateGroupId: 'adminChanges' } }" growing="true" growingThreshold="100" sticky="ColumnHeaders"><columns><Column width="18rem"><Text text="UUID"/></Column><Column width="12rem"><Text text="Bid Event ID"/></Column><Column width="18rem"><Text text="Posting UUID"/></Column><Column width="11rem"><Text text="Position ID"/></Column><Column width="11rem"><Text text="Employee ID"/></Column><Column width="13rem"><Text text="Submitted At"/></Column><Column width="12rem"><Text text="Submission Proxy"/></Column><Column width="10rem"><Text text="Disposition"/></Column><Column width="7rem"><Text text="A-Rights"/></Column><Column width="8rem"><Text text="Priority"/></Column><Column width="13rem"><Text text="Priority Assigned"/></Column><Column width="18rem"><Text text="Priority Run UUID"/></Column><Column width="18rem"><Text text="Priority Rule UUID"/></Column><Column width="9rem"><Text text="Scenario"/></Column><Column width="10rem"><Text text="Priority Status"/></Column><Column width="8rem"><Text text="Sequence"/></Column><Column width="9rem"><Text text="Tie Break"/></Column><Column width="18rem"><Text text="Resume File"/></Column><Column width="9rem"><Text text="Last Action ID"/></Column><Column width="9rem"><Text text="Last Reason ID"/></Column><Column width="13rem"><Text text="Last Action Date"/></Column><Column width="10rem"><Text text="DML Expiration"/></Column><Column width="10rem"><Text text="WR Expiration 1"/></Column><Column width="10rem"><Text text="WR Expiration 2"/></Column><Column width="7rem"><Text text="Deleted"/></Column><Column width="10rem"><Text text="Deleted At"/></Column><Column width="11rem"><Text text="Deleted By"/></Column><Column width="13rem"><Text text="Created At"/></Column><Column width="12rem"><Text text="Created By"/></Column><Column width="13rem"><Text text="Modified At"/></Column><Column width="12rem"><Text text="Modified By"/></Column></columns><items><ColumnListItem><cells><Text text="{ID}" wrapping="false"/><Input editable="{ui&gt;/editMode}" value="{bidEventId}" maxLength="30" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{posting_ID}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{position_positionId}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{employee_employeeId}" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{submissionDateTime}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{submissionProxy}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{disposition}" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{aRights}" select=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{bidPriority}" maxLength="3" change=".onPriorityCodeChange"/><DateTimePicker editable="{ui&gt;/editMode}" value="{priorityAssignedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{priorityRun_ID}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{priorityRule_ID}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{priorityScenario}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{priorityStatus}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{bidSequence}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{tieBreakCode}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{resumeFileName}" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{lastAction_ID}" type="Number" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{lastActionReason_ID}" type="Number" change=".onConfigurationChanged"/><DateTimePicker editable="{ui&gt;/editMode}" value="{lastActionDate}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{dmlExp}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{wrExp1}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{wrExp2}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><CheckBox enabled="{ui&gt;/editMode}" selected="{isDeleted}" select=".onConfigurationChanged"/><DatePicker editable="{ui&gt;/editMode}" value="{deletedAt}" valueFormat="yyyy-MM-dd" displayFormat="MM/dd/yyyy" change=".onConfigurationChanged"/><Input editable="{ui&gt;/editMode}" value="{deletedBy}" change=".onConfigurationChanged"/><Text text="{path: 'createdAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{createdBy}" wrapping="false"/><Text text="{path: 'modifiedAt', formatter: '.formatDateTime'}" wrapping="false"/><Text text="{modifiedBy}" wrapping="false"/></cells></ColumnListItem></items></Table>
+      </VBox>
+    </ScrollContainer>
+  </VBox>
+</IconTabFilter>
+            </items>
+          </IconTabBar>
+        </VBox>
+    </content>
+  </Page>
+</mvc:View>

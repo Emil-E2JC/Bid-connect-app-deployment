@@ -1,0 +1,62 @@
+<mvc:View
+    xmlns:core="sap.ui.core"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:macros="sap.fe.macros"
+    xmlns:table="sap.fe.macros.table"
+    controllerName="htr.e0006.bidconnect.report.ext.view.Main">
+    <Page id="Main" title="{i18n>reportPageTitle}" class="sapUiSizeCompact">
+        <content>
+            <IconTabBar id="idReportTabs" expandable="false">
+                <items>
+                    <IconTabFilter id="idTabAwards" text="{i18n>tabAwards}" key="awards">
+                        <content>
+                            <macros:FilterBar id="idAwardsFilter" metaPath="/AwardsReport/@com.sap.vocabularies.UI.v1.SelectionFields" />
+                            <macros:Table id="idAwardsTable" metaPath="/AwardsReport/@com.sap.vocabularies.UI.v1.LineItem" readOnly="true" filterBar="idAwardsFilter" variantManagement="Control" enableAutoColumnWidth="true">
+                                <table:Column header="{i18n>columnDispositionDate}">
+                                    <Text text="{parts: [{path: 'awardDispositionDate'}], formatter: '.formatDate'}" />
+                                </table:Column>
+                                <table:Column header="{i18n>columnReportDate}">
+                                    <Text text="{parts: [{path: 'reportDate'}], formatter: '.formatDate'}" />
+                                </table:Column>
+                            </macros:Table>
+                        </content>
+                    </IconTabFilter>
+                    <IconTabFilter id="idTabWithdrawn" text="{i18n>tabWithdrawn}" key="withdrawn">
+                        <content>
+                            <macros:FilterBar id="idWithdrawnFilter" metaPath="/WithdrawnReport/@com.sap.vocabularies.UI.v1.SelectionFields" />
+                            <macros:Table id="idWithdrawnTable" metaPath="/WithdrawnReport/@com.sap.vocabularies.UI.v1.LineItem" readOnly="true" filterBar="idWithdrawnFilter" variantManagement="Control" enableAutoColumnWidth="true">
+                                <table:Column header="{i18n>columnActionDate}">
+                                    <Text text="{parts: [{path: 'actionDate'}], formatter: '.formatDate'}" />
+                                </table:Column>
+                            </macros:Table>
+                        </content>
+                    </IconTabFilter>
+                    <IconTabFilter id="idTabNoQual" text="{i18n>tabNoQualBidder}" key="noQual">
+                        <content>
+                            <macros:FilterBar id="idNoQualFilter" metaPath="/NoQualBidderReport/@com.sap.vocabularies.UI.v1.SelectionFields" />
+                            <macros:Table id="idNoQualTable" metaPath="/NoQualBidderReport/@com.sap.vocabularies.UI.v1.LineItem" readOnly="true" filterBar="idNoQualFilter" variantManagement="Control" enableAutoColumnWidth="true">
+                                <table:Column header="{i18n>columnDispositionDate}">
+                                    <Text text="{parts: [{path: 'awardDispositionDate'}], formatter: '.formatDate'}" />
+                                </table:Column>
+                            </macros:Table>
+                        </content>
+                    </IconTabFilter>
+                    <IconTabFilter id="idTabBypass" text="{i18n>tabBypass}" key="bypass">
+                        <content>
+                            <macros:FilterBar id="idBypassFilter" metaPath="/BypassReport/@com.sap.vocabularies.UI.v1.SelectionFields" />
+                            <macros:Table id="idBypassTable" metaPath="/BypassReport/@com.sap.vocabularies.UI.v1.LineItem" readOnly="true" filterBar="idBypassFilter" variantManagement="Control" enableAutoColumnWidth="true">
+                                <table:Column header="{i18n>columnReqStatusDate}">
+                                    <Text text="{parts: [{path: 'requisitionStatusDate'}], formatter: '.formatDate'}" />
+                                </table:Column>
+                                <table:Column header="{i18n>columnActionDate}">
+                                    <Text text="{parts: [{path: 'actionDate'}], formatter: '.formatDate'}" />
+                                </table:Column>
+                            </macros:Table>
+                        </content>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </content>
+    </Page>
+</mvc:View>

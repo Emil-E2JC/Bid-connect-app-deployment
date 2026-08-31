@@ -1,0 +1,85 @@
+<core:FragmentDefinition
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    core:require="{ ReviewHandler: 'htr/e0006/bidconnect/positionsummary/ext/view/LeaderReviewActions' }">
+
+    <VBox id="LeaderReviewBidsSection" width="100%"
+          visible="{= %{approvalStatus} === 'Approved' }">
+        <Table fixedLayout="false"
+            id="LeaderReviewBidsTable"
+            width="100%"
+            busy="{leaderReview>/loading}"
+            items="{leaderReview>/items}"
+            mode="{= ${leaderReviewUi>/massMode} ? 'MultiSelect' : 'None' }"
+            includeItemInSelection="true"
+            selectionChange="ReviewHandler.onSelectionChange"
+            growing="true"
+            growingThreshold="20"
+            noDataText="No bidders have been shared for Hiring Leader review.">
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="Bidders Shared for Hiring Leader Review" level="H4" />
+                    <ToolbarSpacer />
+                    <Button
+                        id="LeaderMassInterestedButton"
+                        text="Interested"
+                        type="Emphasized"
+                        visible="{leaderReviewUi>/massMode}"
+                        tooltip="Apply Interested feedback to the selected bidders"
+                        press="ReviewHandler.onMassInterested" />
+                    <Button
+                        id="LeaderMassNotInterestedButton"
+                        text="Not Interested"
+                        type="Reject"
+                        visible="{leaderReviewUi>/massMode}"
+                        tooltip="Apply Not Interested feedback to the selected bidders"
+                        press="ReviewHandler.onMassNotInterested" />
+                    <ToggleButton
+                        text="{= ${leaderReviewUi>/massMode} ? 'Exit Mass Feedback' : 'Mass Feedback' }"
+                        pressed="{leaderReviewUi>/massMode}"
+                        press="ReviewHandler.onToggleMassFeedback" />
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Bidder Name" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Current Job" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Current Headquarters" /></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Resume" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Leader Feedback" /></Column>
+                <Column width="16rem" hAlign="Center"><Text text="Feedback Action" /></Column>
+            </columns>
+            <items>
+                <ColumnListItem type="Inactive">
+                    <cells>
+                        <Text text="{leaderReview>bidderName}" wrapping="false" />
+                        <Text text="{leaderReview>jobTitle}" wrapping="false" />
+                        <Text text="{leaderReview>headquarters}" wrapping="false" />
+                        <Link
+                            text="{leaderReview>resumeFileName}"
+                            visible="{= !!${leaderReview>resumeFileName} }"
+                            tooltip="Download resume"
+                            press="ReviewHandler.onResumePress" />
+                        <Text text="{leaderReview>leaderFeedback}" wrapping="false" />
+                        <HBox
+                            justifyContent="Center"
+                            alignItems="Center"
+                            visible="{= !${leaderReviewUi>/massMode} }">
+                            <Button
+                                text="Interested"
+                                type="Emphasized"
+                                class="sapUiTinyMarginEnd"
+                                tooltip="Record Interested feedback for this bidder"
+                                press="ReviewHandler.onInterested" />
+                            <Button
+                                text="Not Interested"
+                                type="Reject"
+                                tooltip="Record Not Interested feedback for this bidder"
+                                press="ReviewHandler.onNotInterested" />
+                        </HBox>
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+    </VBox>
+
+</core:FragmentDefinition>

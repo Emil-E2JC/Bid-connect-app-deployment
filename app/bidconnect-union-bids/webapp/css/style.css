@@ -1,0 +1,15 @@
+/* UI-097: make read-only candidate footer status prompts readable without
+   turning them into interactive actions. Uses SAP theme variables only. */
+.candidateFooterPrompt {
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+.candidateFooterPrompt .sapMBtnInner {
+  opacity: 1 !important;
+}
+
+.candidateFooterPrompt .sapMBtnContent {
+  color: var(--sapTextColor) !important;
+  font-weight: 600;
+}

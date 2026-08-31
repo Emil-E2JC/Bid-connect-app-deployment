@@ -1,0 +1,63 @@
+<mvc:View
+    xmlns:core="sap.ui.core"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:macros="sap.fe.macros"
+    xmlns:table="sap.fe.macros.table"
+    controllerName="htr.e0006.bidconnect.requisitionsearch.ext.view.Main">
+    <Page id="Main" title="{i18n>mainPageTitle}" class="sapUiResponsiveContentPadding">
+        <content>
+            <VBox id="RequisitionSearchContainer" class="sapUiSmallMarginTop">
+                <HBox
+                    id="RequisitionSearchVariantBar"
+                    width="100%"
+                    justifyContent="End"
+                    class="sapUiTinyMarginBottom">
+                    <macros:VariantManagement
+                        id="RequisitionSearchVariants"
+                        for="FilterBar,idRequisitionTableUI009"
+                        showSetAsDefault="true"
+                        headerLevel="H2" />
+                </HBox>
+
+                <macros:FilterBar
+                    id="FilterBar"
+                    contextPath="/Requisitions"
+                    metaPath="@com.sap.vocabularies.UI.v1.SelectionFields#filterBarMacro" />
+
+                <macros:Table
+                    id="idRequisitionTableUI009"
+                    contextPath="/Requisitions"
+                    metaPath="@com.sap.vocabularies.UI.v1.LineItem#tableRequisition"
+                    filterBar="FilterBar"
+                    header="{i18n>tableHeaderRequisitions}"
+                    type="ResponsiveTable"
+                    selectionMode="Multi"
+                    initialLoad="true"
+                    enableAutoColumnWidth="true"
+                    personalization="Sort,Column,Filter,Group"
+                    ignoredFields="ID,postingId,requisitionPageTitle,requisitionHeaderStatus,reason,reasonForVacancy,reasonForVacancy_code,jobCode,jobCode_code,hiringLeader,hiringLeader_employeeId,laborAgreementDept,classALicense,gasPoolDrugTest,promoDemoArea,postingDescription,desiredQualifications,requirements,workSchedule,pointOfAssembly,overDriverVehicleRatio,staffingConsultant,staffingConsultant_employeeId,approvedBy,approvedBy_employeeId,approvedAt,rejectedAt,approvalComments,primaryPosition,Positions,flexibleLocations,postingLinks,isDeleted,deletedAt,deletedBy"
+                    disableCopyToClipboard="true"
+                    rowPress=".onPressRequisitionRow">
+                    <macros:actions>
+                        <table:Action
+                            id="create-posting-for-requisitions"
+                            key="create-posting-for-requisitions"
+                            text="{i18n>actionCreatePosting}"
+                            press=".onCreatePostingForSelectedRequisitions"
+                            requiresSelection="true" />
+                        <table:Action
+                            id="refresh-requisitions"
+                            key="refresh-requisitions"
+                            text="{i18n>actionRefresh}"
+                            press=".onRefreshRequisitions"
+                            requiresSelection="false" />
+                    </macros:actions>
+                    <table:Column header="{i18n>columnSubmittedOn}">
+                        <Text text="{parts: [{path: 'submittedAt'}], formatter: '.formatDate'}" />
+                    </table:Column>
+                </macros:Table>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

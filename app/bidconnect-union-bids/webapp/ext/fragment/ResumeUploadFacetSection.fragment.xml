@@ -1,0 +1,58 @@
+<core:FragmentDefinition
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:unified="sap.ui.unified"
+    xmlns:f="sap.ui.layout.form"
+    core:require="{actions: 'htr/e0006/bidconnect/candidate/ext/controller/SubmitBidPageAction'}">
+
+    <VBox id="idUploadContainer" class="sapUiSmallMarginTop sapUiResponsiveContentPadding">
+        <MessageStrip id="idPostingReviewHint"
+            visible="{= ${candidateUi>/bidStateLoaded} &amp;&amp; !${candidateUi>/bidEditMode} &amp;&amp; !${candidateUi>/hasExistingBid} }"
+            text="{i18n>postingReviewHint}"
+            type="Information" showIcon="true" class="sapUiSmallMarginBottom" />
+        <MessageStrip id="idAlreadyAppliedHint"
+            visible="{= ${candidateUi>/bidStateLoaded} &amp;&amp; !${candidateUi>/bidEditMode} &amp;&amp; ${candidateUi>/hasExistingBid} }"
+            text="{candidateUi>/existingBidMessage}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" />
+
+        <!-- Display mode: show uploaded resume filename as download link -->
+        <Panel id="idResumeDisplayPanel" headerText="{i18n>panelResume}" visible="{= !${candidateUi>/bidEditMode} &amp;&amp; ${candidateUi>/hasExistingBid} }" class="sapUiSmallMarginBottom">
+            <content>
+                <HBox alignItems="Center" class="sapUiSmallMargin">
+                    <core:Icon src="sap-icon://attachment" class="sapUiSmallMarginEnd" />
+                    <Link id="idResumeDownloadLink"
+                        text="{candidateUi>/existingResumeFileName}"
+                        visible="{= !!${candidateUi>/existingResumeFileName} }"
+                        href="{candidateUi>/resumeDownloadUrl}"
+                        target="_blank" />
+                    <Text text="{i18n>textNoResumeAttached}" visible="{= !${candidateUi>/existingResumeFileName} }" class="sapUiTinyMarginBegin" />
+                </HBox>
+            </content>
+        </Panel>
+
+        <!-- Edit mode: file upload -->
+        <Panel id="idResumePanel" headerText="{i18n>panelResumeUpload}" visible="{candidateUi>/bidEditMode}" class="sapUiSmallMarginBottom">
+            <content>
+                <f:SimpleForm id="idResumeForm" editable="{candidateUi>/bidEditMode}" layout="ResponsiveGridLayout"
+                    labelSpanL="3" labelSpanM="3" labelSpanS="12" columnsL="1" columnsM="1">
+                    <f:content>
+                        <Label text="{i18n>labelResumeFile}" />
+                        <unified:FileUploader id="idResumeUploader" name="resumeFile" fileType="pdf,docx" maximumFileSize="1"
+                            enabled="{candidateUi>/bidEditMode}" width="100%" placeholder="{i18n>resumePlaceholder}"
+                            change="actions.onResumeFileChange" fileSizeExceed="actions.onResumeFileSizeExceed" typeMissmatch="actions.onResumeTypeMismatch" />
+                    </f:content>
+                </f:SimpleForm>
+                <MessageStrip id="idResumeHint" text="{i18n>resumeAcceptedFormats}"
+                    type="Information" showIcon="true" class="sapUiSmallMarginTop" />
+            </content>
+        </Panel>
+
+        <Panel id="idBidDeclarationPanel" headerText="{i18n>panelBidDeclaration}" visible="{candidateUi>/bidEditMode}" class="sapUiSmallMarginBottom">
+            <content>
+                <CheckBox id="idARightsClaimed" text="{i18n>checkboxARights}" selected="{candidateUi>/aRightsClaimed}"
+                    enabled="{candidateUi>/bidEditMode}" tooltip="{i18n>tooltipARights}" />
+                <MessageStrip text="{i18n>aRightsInfoMessage}"
+                    type="Information" showIcon="true" class="sapUiTinyMarginTop" />
+            </content>
+        </Panel>
+    </VBox>
+</core:FragmentDefinition>

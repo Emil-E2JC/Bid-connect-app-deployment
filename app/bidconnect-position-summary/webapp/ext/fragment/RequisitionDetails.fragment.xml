@@ -1,0 +1,114 @@
+<core:FragmentDefinition
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:macros="sap.fe.macros">
+
+    <VBox
+        id="RequisitionDetailsAndLeaderReview"
+        width="100%"
+        core:require="{ Handler: 'htr/e0006/bidconnect/positionsummary/ext/view/CreateRequisitionActions', ReviewHandler: 'htr/e0006/bidconnect/positionsummary/ext/view/LeaderReviewActions' }">
+
+    <l:Grid
+        id="RequisitionFormGrid"
+        width="100%"
+        defaultSpan="XL4 L4 M6 S12"
+        hSpacing="1"
+        vSpacing="0"
+        class="sapUiSmallMarginBegin sapUiSmallMarginTop sapUiSmallMarginBottom">
+
+        <VBox id="VacancyReasonField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="Reason for Vacancy"
+                labelFor="ComboReasonForVacancy"
+                design="Bold"
+                required="true" />
+            <ComboBox
+                id="ComboReasonForVacancy"
+                width="100%"
+                enabled="{= %{status} === 'Draft' &amp;&amp; ${requisitionView&gt;/isEditing} }"
+                selectedKey="{path: 'reasonForVacancy_code', mode: 'OneWay'}"
+                items="{path: '/VacancyReasons', sorter: {path: 'description'}}">
+                <core:Item key="{code}" text="{description}" />
+            </ComboBox>
+        </VBox>
+
+        <VBox id="AdditionalLocationsField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="Additional Headquarters"
+                labelFor="MultiComboLocations"
+                design="Bold" />
+            <MultiComboBox
+                id="MultiComboLocations"
+                width="100%"
+                enabled="{= %{status} === 'Draft' &amp;&amp; ${requisitionView&gt;/isEditing} }"
+                placeholder="Select up to 5 additional headquarters..."
+                selectionChange="Handler.onAdditionalLocationSelectionChange"
+                items="{path: '/Headquarters', sorter: {path: 'name'}}">
+                <core:Item key="{code}" text="{= ${code} + ' - ' + ${name} }" />
+            </MultiComboBox>
+        </VBox>
+
+        <VBox id="BidCodeField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="Bid Code"
+                labelFor="InputBidCode"
+                design="Bold" />
+            <ComboBox
+                id="InputBidCode"
+                width="100%"
+                enabled="{= %{status} === 'Draft' &amp;&amp; ${requisitionView&gt;/isEditing} }"
+                busy="{bidCodeEligibility&gt;/loading}"
+                selectedKey="{path: 'bidCode', mode: 'OneWay'}"
+                showSecondaryValues="true"
+                filterSecondaryValues="true"
+                items="{path: 'bidCodeEligibility&gt;/items'}">
+                <core:ListItem
+                    key="{bidCodeEligibility&gt;bidCode}"
+                    text="{bidCodeEligibility&gt;displayText}"
+                    additionalText="{bidCodeEligibility&gt;secondaryText}" />
+            </ComboBox>
+            <Text
+                text="{bidCodeEligibility&gt;/message}"
+                wrapping="true"
+                visible="{= ${bidCodeEligibility&gt;/message} !== '' }"
+                class="sapUiTinyMarginTop" />
+        </VBox>
+
+        <VBox id="WorkScheduleField" width="100%" class="sapUiTinyMarginBottom">
+            <Label
+                text="Work Schedule"
+                labelFor="InputWorkSchedule"
+                design="Bold" />
+            <Input
+                id="InputWorkSchedule"
+                width="100%"
+                maxLength="200"
+                editable="{= %{status} === 'Draft' &amp;&amp; ${requisitionView&gt;/isEditing} }"
+                value="{path: 'workSchedule', mode: 'OneWay'}" />
+        </VBox>
+
+        <VBox id="AwardDispositionField" width="100%" class="sapUiTinyMarginBottom" visible="false">
+            <Label text="Award Disposition" design="Bold" />
+            <Text text="{= ${awardDispositionDescription} || 'Not maintained' }" wrapping="true" />
+        </VBox>
+
+        <VBox id="ContractSectionField" width="100%" class="sapUiTinyMarginBottom" visible="false">
+            <Label text="Contract Section" design="Bold" />
+            <Text text="{= ${contractSection} || 'Not maintained' }" wrapping="true" />
+        </VBox>
+
+        <VBox id="HowFilledField" width="100%" class="sapUiTinyMarginBottom" visible="false">
+            <Label text="How Filled" design="Bold" />
+            <Text text="{= ${howFilledDescription} || (${howFilled} ? ${howFilled} : 'Not maintained') }" wrapping="true" />
+        </VBox>
+
+        <VBox id="OtherAgreementField" width="100%" class="sapUiTinyMarginBottom" visible="false">
+            <Label text="Other Agreement" design="Bold" />
+            <Text text="{= ${otherAgreement} || 'Not maintained' }" wrapping="true" />
+        </VBox>
+
+    </l:Grid>
+
+    </VBox>
+</core:FragmentDefinition>

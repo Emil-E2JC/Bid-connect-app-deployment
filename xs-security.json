@@ -1,0 +1,115 @@
+{
+  "description": "BidConnect",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Maintain BidConnect configuration and review processing audit"
+    },
+    {
+      "name": "$XSAPPNAME.PriorityProcessor",
+      "description": "Trigger BidConnect bid-priority processing"
+    },
+    {
+      "name": "$XSAPPNAME.IntegrationUser",
+      "description": "CPI integration — push Employee and Position master data"
+    },
+    {
+      "name": "$XSAPPNAME.WorkflowUser",
+      "description": "SBPA workflow — approve or reject Requisitions"
+    },
+    {
+      "name": "$XSAPPNAME.Candidate",
+      "description": "Union employee — submit and manage bid applications"
+    },
+    {
+      "name": "$XSAPPNAME.Leader",
+      "description": "Hiring leader — create and manage requisitions"
+    },
+    {
+      "name": "$XSAPPNAME.CJBT",
+      "description": "Central Job Bid Team — process bids, postings, and awards"
+    },
+    {
+      "name": "$XSAPPNAME.Report",
+      "description": "BidConnect reporting — view award, bypass, withdrawn, and URA reports"
+    }
+  ],
+  "authorities": [
+    "$XSAPPNAME.WorkflowUser",
+    "$XSAPPNAME.IntegrationUser",
+    "$ACCEPT_GRANTED_AUTHORITIES"
+  ],
+  
+  "attributes": [],
+  "oauth2-configuration": {
+     "credential-types": ["binding-secret", "x509"],
+  
+    "grant-types": [
+      "authorization_code",
+      "client_credentials",
+      "urn:ietf:params:oauth:grant-type:jwt-bearer"
+    ],
+     "redirect-uris": [
+      "https://*.hana.ondemand.com/**"
+    ]
+  },
+  "role-templates": [
+    {
+      "name": "BidConnectAdmin",
+      "description": "BidConnect administration",
+      "scope-references": [
+        "$XSAPPNAME.Admin",
+        "$XSAPPNAME.PriorityProcessor"
+      ]
+    },
+    {
+      "name": "BidConnectPriorityProcessor",
+      "description": "External scheduler or technical user for priority processing",
+      "scope-references": [
+        "$XSAPPNAME.PriorityProcessor"
+      ]
+    },
+    {
+      "name": "BidConnectIntegration",
+      "description": "CPI technical user for employee and position data integration",
+      "scope-references": [
+        "$XSAPPNAME.IntegrationUser"
+      ]
+    },
+    {
+      "name": "BidConnectWorkflow",
+      "description": "SBPA technical user for requisition approval workflow",
+      "scope-references": [
+        "$XSAPPNAME.WorkflowUser"
+      ]
+    },
+    {
+      "name": "BidConnectCandidate",
+      "description": "Union employee submitting bid applications",
+      "scope-references": [
+        "$XSAPPNAME.Candidate"
+      ]
+    },
+    {
+      "name": "BidConnectLeader",
+      "description": "Hiring leader creating and managing requisitions",
+      "scope-references": [
+        "$XSAPPNAME.Leader"
+      ]
+    },
+    {
+      "name": "BidConnectCJBT",
+      "description": "Central Job Bid Team processing bids and postings",
+      "scope-references": [
+        "$XSAPPNAME.CJBT"
+      ]
+    },
+    {
+      "name": "BidConnectReport",
+      "description": "BidConnect reporting user",
+      "scope-references": [
+        "$XSAPPNAME.Report"
+      ]
+    }
+  ]
+}
